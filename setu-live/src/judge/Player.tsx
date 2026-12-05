@@ -31,6 +31,7 @@ export function Player() {
   const captionsRef = useRef(true);
   const [controls, setControls] = useState(true);
   const controlsRef = useRef(true);
+  const [bare, setBare] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [menu, setMenu] = useState<null | 'speed' | 'cut'>(null);
   const [help, setHelp] = useState(false);
@@ -49,7 +50,7 @@ export function Player() {
   useEffect(() => { playingRef.current = playing; dirty.current = true; }, [playing]);
   useEffect(() => { speedRef.current = speed; }, [speed]);
   useEffect(() => { captionsRef.current = captions; dirty.current = true; }, [captions]);
-  useEffect(() => { controlsRef.current = controls; dirty.current = true; }, [controls]);
+  useEffect(() => { controlsRef.current = !bare && (controls || !playing); dirty.current = true; }, [controls, playing, bare]);
   useEffect(() => { tRef.current = Math.min(tRef.current, cut.total); dirty.current = true; }, [cut]);
   useEffect(() => { initAudio(); return () => stopAudio(); }, []);
   useEffect(() => {
@@ -108,7 +109,7 @@ export function Player() {
   const seek = useCallback((t: number) => { tRef.current = Math.max(0, Math.min(cut.total - 1e-3, t)); dirty.current = true; }, [cut]);
   // hook for the screenshot script and the README's presenter tips
   useEffect(() => {
-    (window as any).__film = { seek: (t: number) => seek(t), total: cut.total, setCut: (id: string) => setCutId(id), captions: (on: boolean) => setCaptions(on), hideControls: () => setControls(false) };
+    (window as any).__film = { seek: (t: number) => seek(t), total: cut.total, setCut: (id: string) => setCutId(id), captions: (on: boolean) => setCaptions(on), hideControls: () => setBare(true) };
   }, [seek, cut]);
   const L = locate(cut, tRef.current);
   const jumpSeg = (k: number) => { const s = cut.segments[Math.max(0, Math.min(cut.segments.length - 1, k))]; seek(s.start + 0.001); };
@@ -242,7 +243,7 @@ export function Player() {
       )}
 
       {/* bottom bar */}
-      <div className={`absolute left-0 right-0 bottom-0 transition-opacity duration-300 ${controls || !playing ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} onClick={(e) => e.stopPropagation()}>
+      <div className={`absolute left-0 right-0 bottom-0 transition-opacity duration-300 ${!bare && (controls || !playing) ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} onClick={(e) => e.stopPropagation()}>
         <div className="mx-0 glass rounded-none border-x-0 border-b-0" style={{ height: 96, background: 'rgba(10,14,28,.72)' }}>
           {/* track */}
           <div className="relative px-10 pt-3">

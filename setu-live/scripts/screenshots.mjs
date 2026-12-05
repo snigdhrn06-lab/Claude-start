@@ -31,8 +31,8 @@ const t0 = Date.now();
 await page.goto('http://localhost:4179/index.html');
 await page.waitForFunction(() => window.__film, null, { timeout: 120000 });
 console.log('ready in', ((Date.now() - t0) / 1000).toFixed(1), 's');
-await page.evaluate(() => window.__film.hideControls());
 await page.mouse.move(1900, 10);
+await page.evaluate(() => window.__film.hideControls());
 const list = times.length ? times : CH.slice(0, -1).map((s, i) => (s + CH[i + 1]) / 2);
 for (const t of list) {
   await page.evaluate((t) => window.__film.seek(t), t);

@@ -476,10 +476,12 @@ export function payStage(acc: Accounts, d: District, st: RunState, seed: number,
   for (let i = 0; i < acc.n; i++) {
     const a = st.servedBy[i];
     if (a < 0 || a >= 100) continue;
+    // among this agent's served accounts that show any own activity this month
+    if (st.w.self[i * M + month - 1] === 0) continue;
     served[a]++;
     if (st.w.tiny[i * M + month - 1] > 0) tinyCnt[a]++;
   }
-  for (let a = 0; a < d.agents.length; a++) if (served[a] >= 4 && tinyCnt[a] / served[a] > 0.3) st.flaggedAgents.add(a);
+  for (let a = 0; a < d.agents.length; a++) if (served[a] >= 4 && tinyCnt[a] / served[a] > 0.25) st.flaggedAgents.add(a);
   out.flaggedAgents = [...st.flaggedAgents];
   for (let i = 0; i < acc.n; i++) {
     const a = st.servedBy[i];

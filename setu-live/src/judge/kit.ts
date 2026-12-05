@@ -11,10 +11,13 @@ export function font(size: number, weight = 500, fam: TextOpts['font'] = 'body')
   return `${weight} ${size}px ${FONT[fam ?? 'body']}`;
 }
 
+export const MIN_TEXT = 16;
+
 export function text(ctx: Ctx, s: string, x: number, y: number, o: TextOpts = {}) {
   if (o.alpha !== undefined && o.alpha <= 0.002) return;
   ctx.save();
-  ctx.font = font(o.size ?? 24, o.weight ?? 500, o.font);
+  // projector floor: nothing on the film is drawn smaller than MIN_TEXT
+  ctx.font = font(Math.max(MIN_TEXT, o.size ?? 24), o.weight ?? 500, o.font);
   ctx.fillStyle = o.color ?? C.paper;
   ctx.textAlign = o.align ?? 'left';
   ctx.textBaseline = o.baseline ?? 'alphabetic';
@@ -27,7 +30,7 @@ export function text(ctx: Ctx, s: string, x: number, y: number, o: TextOpts = {}
 
 export function measure(ctx: Ctx, s: string, size: number, weight = 500, fam: TextOpts['font'] = 'body') {
   ctx.save();
-  ctx.font = font(size, weight, fam);
+  ctx.font = font(Math.max(MIN_TEXT, size), weight, fam);
   const w = ctx.measureText(s).width;
   ctx.restore();
   return w;
@@ -36,7 +39,7 @@ export function measure(ctx: Ctx, s: string, size: number, weight = 500, fam: Te
 /** Wrap text into lines that fit `maxWidth`. */
 export function wrap(ctx: Ctx, s: string, maxWidth: number, size: number, weight = 500, fam: TextOpts['font'] = 'body'): string[] {
   ctx.save();
-  ctx.font = font(size, weight, fam);
+  ctx.font = font(Math.max(MIN_TEXT, size), weight, fam);
   const words = s.split(' ');
   const lines: string[] = [];
   let cur = '';
@@ -163,7 +166,7 @@ export function icon(ctx: Ctx, name: IconName, x: number, y: number, size: numbe
 export function chip(ctx: Ctx, x: number, y: number, label: string, o: { color?: string; fill?: string; icon?: IconName; size?: number; alpha?: number; align?: 'left' | 'center' | 'right'; mono?: boolean } = {}) {
   const a = o.alpha ?? 1;
   if (a <= 0.002) return 0;
-  const size = o.size ?? 18;
+  const size = Math.max(MIN_TEXT, o.size ?? 18);
   const pad = size * 0.75;
   const iw = o.icon ? size * 1.15 : 0;
   const w = measure(ctx, label, size, 600, o.mono ? 'mono' : 'body') + pad * 2 + iw;

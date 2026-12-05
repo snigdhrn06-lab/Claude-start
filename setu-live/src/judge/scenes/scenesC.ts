@@ -1,6 +1,6 @@
 // Chapters 06 to 10.
 import { clamp, easeInOutCubic, easeOutBack, easeOutCubic, easeInOutSine, h1, lerp, seg, spring } from '../easing';
-import { Cam, camLerp, camXform, chip, countUp, drawPath, fillBg, fmt, glow, hairline, icon, kineticText, panel, pct, roundRect, shockwave, source, text } from '../kit';
+import { Cam, camLerp, camXform, chip, wrap, countUp, drawPath, fillBg, fmt, glow, hairline, icon, kineticText, panel, pct, roundRect, shockwave, source, text } from '../kit';
 import { drawAccounts, drawMap } from '../map';
 import { C, CAUSE_COLORS, CAUSE_RGB, hexA } from '../palette';
 import { CAUSE_ICONS } from '../../ui/iconPaths';
@@ -29,7 +29,7 @@ export const route: SceneFn = ({ ctx, fx, t, data }) => {
   const S = data.sunita;
   const ag = data.district.agents[S.agentId];
   const zoomP = easeInOutCubic(seg(t, 19, 24));
-  const cam = camLerp(MAPCAM, { cx: ag.x + 95, cy: ag.y + 10, zoom: 3.2 }, zoomP);
+  const cam = camLerp(MAPCAM, { cx: ag.x + 120, cy: ag.y + 10, zoom: 2.3 }, zoomP);
   drawMap(ctx, cam, data, { month: 25 });
   drawAccounts(fx, cam, data, data.lightSetu, 25, { alpha: 0.55 });
   const { s, tx, ty } = camXform(cam);
@@ -82,6 +82,16 @@ export const route: SceneFn = ({ ctx, fx, t, data }) => {
     const t0 = 0.6 + h1(k * 5) * 7.5 + 0.9;
     const p = seg(t, t0, t0 + 0.8);
     if (p > 0 && p < 1) shockwave(ctx, tx + data.ax[L.i] * s, ty + data.ay[L.i] * s, p, CAUSE_COLORS[L.cause], 18);
+  }
+  // the agent: Sunita's flag lands here
+  const ma = seg(t, 18, 20);
+  if (ma > 0) {
+    const px = tx + ag.x * s, py = ty + ag.y * s;
+    glow(ctx, px, py, 70, C.teal, ma * 0.6);
+    ctx.save(); ctx.globalAlpha = ma; ctx.strokeStyle = C.teal; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, py, 22 + 4 * Math.sin(t * 3), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    icon(ctx, 'agent', px, py, 26, C.paper, ma);
+    chip(ctx, px, py + 52, `${S.agentName} · banking agent`, { color: C.teal, size: 16, align: 'center', alpha: ma });
   }
   // owner legend
   const la = seg(t, 12, 14) * (1 - seg(t, 18.5, 20));
@@ -137,12 +147,18 @@ export const route: SceneFn = ({ ctx, fx, t, data }) => {
     const sw = S.worklist.find((w) => w.isSunita);
     const da = seg(t, 30, 32) * pa;
     if (sw && da > 0) {
-      panel(ctx, X - 470, Y + 470, 440, 220, { alpha: da });
-      text(ctx, 'SUNITA · SUGGESTED FIX', X - 444, Y + 512, { size: 13, font: 'mono', color: C.goldSoft, alpha: da, tracking: 1.5 });
-      text(ctx, sw.fix, X - 444, Y + 546, { size: 19, weight: 600, alpha: da, maxWidth: 400 });
-      text(ctx, `Likely reason: ${CAUSE_LABEL[CAUSES[sw.cause]]}`, X - 444, Y + 600, { size: 16, color: C.mute, alpha: da });
-      text(ctx, `Rail: ${sw.rail}`, X - 444, Y + 626, { size: 16, color: C.teal, alpha: da, maxWidth: 400 });
-      text(ctx, 'Explain, ask, and only then act.', X - 444, Y + 660, { size: 15, color: C.mute, alpha: da });
+      const fl = wrap(ctx, sw.fix, 420, 20, 600);
+      const rl2 = wrap(ctx, `Rail: ${sw.rail}`, 420, 17, 500);
+      const PH = 150 + fl.length * 28 + rl2.length * 24;
+      const PY = Y + 690 - PH;
+      panel(ctx, X - 510, PY, 480, PH, { alpha: da, glow: 'rgba(246,185,74,0.18)' });
+      text(ctx, 'SUNITA · SUGGESTED FIX', X - 480, PY + 42, { size: 14, font: 'mono', color: C.goldSoft, alpha: da, tracking: 1.5 });
+      fl.forEach((l, j) => text(ctx, l, X - 480, PY + 78 + j * 28, { size: 20, weight: 600, alpha: da }));
+      let yy = PY + 78 + fl.length * 28 + 10;
+      text(ctx, `Likely reason: ${CAUSE_LABEL[CAUSES[sw.cause]]}`, X - 480, yy, { size: 17, color: C.mute, alpha: da });
+      yy += 28;
+      rl2.forEach((l, j) => text(ctx, l, X - 480, yy + j * 24, { size: 17, color: C.teal, alpha: da }));
+      text(ctx, 'Explain, ask, and only then act.', X - 480, yy + rl2.length * 24 + 8, { size: 16, color: C.mute, alpha: da });
     }
     text(ctx, 'A work list inside the agent’s existing BC device or app. Not a new app.', X + W / 2, Y + H + 34, { size: 16, color: C.mute, align: 'center', alpha: pa });
   }
@@ -153,7 +169,7 @@ export const visit: SceneFn = ({ ctx, fx, t, data }) => {
   fillBg(ctx);
   const S = data.sunita;
   const IX = 520, IY = 400;
-  const ia = seg(t, 0.3, 1.5) * (1 - 0.55 * seg(t, 9, 11));
+  const ia = seg(t, 0.3, 1.5) * (1 - seg(t, 8.8, 10.2));
   // iris scanner
   if (ia > 0) {
     const ok = seg(t, 5.2, 5.8);
@@ -188,8 +204,9 @@ export const visit: SceneFn = ({ ctx, fx, t, data }) => {
   // receipt
   const ra = easeOutCubic(seg(t, 6.6, 8));
   if (ra > 0) {
-    const x = 860, y = 250 - (1 - ra) * 20;
-    panel(ctx, x, y, 620, 230, { alpha: ra * (1 - 0.4 * seg(t, 9, 11)), glow: 'rgba(246,185,74,0.25)' });
+    const mv = easeInOutCubic(seg(t, 9, 11));
+    const x = lerp(860, 160, mv), y = lerp(250 - (1 - ra) * 20, 150, mv);
+    panel(ctx, x, y, 620, 230, { alpha: ra, glow: 'rgba(246,185,74,0.25)' });
     text(ctx, 'PENSION WITHDRAWN', x + 36, y + 52, { size: 15, font: 'mono', color: C.goldSoft, tracking: 2, alpha: ra });
     text(ctx, '₹1,000', x + 36, y + 120, { size: 64, weight: 800, font: 'display', alpha: ra });
     chip(ctx, x + 36, y + 176, 'Approved by Sunita herself', { color: C.gold, icon: 'check', size: 18, alpha: ra });
@@ -204,12 +221,14 @@ export const visit: SceneFn = ({ ctx, fx, t, data }) => {
     const rec = S.setu;
     const yS = 760, yB0 = 700, yB1 = 590;
     const maxB = Math.max(...rec.balance.slice(m0 - 1), 1);
-    text(ctx, 'Own transactions', x0, 560, { size: 17, color: C.mute, alpha: ba });
+    text(ctx, 'Sunita\u2019s account, month by month', x0, 560, { size: 17, color: C.mute, alpha: ba });
     hairline(ctx, xOf(25) - 20, 570, xOf(25) - 20, 800, hexA(C.teal, 0.6 * ba), 1.5, [5, 5]);
     text(ctx, 'Setu goes live', xOf(25) - 12, 588, { size: 15, color: C.teal, alpha: ba });
     const pts: [number, number][] = [];
     for (let m = m0; m <= Math.min(m1, Math.floor(mu)); m++) pts.push([xOf(m), lerp(yB0, yB1, rec.balance[m - 1] / maxB)]);
     ctx.save(); ctx.globalAlpha = ba * 0.7; ctx.strokeStyle = hexA(C.gold, 0.6); ctx.lineWidth = 2; drawPath(ctx, pts, 1); ctx.restore();
+    if (pts.length && mu > 27) text(ctx, 'balance', pts[pts.length - 1][0] + 10, pts[pts.length - 1][1] + 5, { size: 14, color: C.mute, alpha: ba });
+    text(ctx, 'each dot = one transaction she made herself', x0, 870, { size: 15, color: C.mute, alpha: ba });
     for (let m = m0; m <= m1; m++) {
       const f = clamp(mu - m + 1);
       if (f <= 0) break;
@@ -247,7 +266,8 @@ export const visit: SceneFn = ({ ctx, fx, t, data }) => {
     // her light on the map turns gold
     const lx = 1760, ly = CY + 120;
     const la = inUse ? seg(t, 12, 14) : 0;
-    glow(ctx, lx, ly, 70 + 30 * la, inUse ? C.gold : C.ember, ba * (0.5 + 0.5 * la));
+    glow(ctx, lx, ly, 90 + 50 * la, inUse ? C.gold : C.ember, ba * (0.6 + 0.4 * la));
+    if (la > 0 && la < 1) shockwave(ctx, lx, ly, la, C.gold, 120);
     fx.pt(lx, ly, inUse ? 255 : 239, inUse ? 210 : 83, inUse ? 120 : 80, 2.5 * ba, 2);
     fx.flush(ctx, 1);
     text(ctx, 'her light', lx, ly + 70, { size: 14, color: C.mute, align: 'center', alpha: ba });
@@ -285,8 +305,8 @@ export const accountability: SceneFn = ({ ctx, t, data }) => {
   panel(ctx, X, Y, W, 790, { alpha: a });
   text(ctx, 'SLBC scorecard', X + 36, Y + 54, { size: 30, weight: 800, font: 'display', alpha: a });
   text(ctx, 'Net Active Account Growth since go-live · demo district · simulated', X + 36, Y + 86, { size: 16, color: C.mute, alpha: a });
-  const cols = [['Bank', 36], ['Block', 120], ['Gender', 290], ['In use, m24', 410], ['Now, m42', 545], ['Net growth', 675], ['Trend', 800], ['Without Setu', 905]] as [string, number][];
-  cols.forEach(([c, x]) => text(ctx, c, X + x, Y + 134, { size: 14, font: 'mono', color: C.mute, alpha: a }));
+  const cols = [['Bank', 36], ['Block', 120], ['Gender', 290], ['In use, m24', 410], ['Now, m42', 545], ['Net growth', 675], ['Trend', 800], ['No Setu', 905]] as [string, number][];
+  cols.forEach(([c, x]) => text(ctx, c, X + x, Y + 134, { size: 15, font: 'mono', color: C.mute, alpha: a }));
   hairline(ctx, X + 24, Y + 146, X + W - 24, Y + 146, hexA(C.paper, 0.1 * a));
   const rows = data.scorecard;
   const mx = Math.max(...rows.map((r) => Math.max(...r.series)), 1);
@@ -319,34 +339,42 @@ export const accountability: SceneFn = ({ ctx, t, data }) => {
     text(ctx, `${data.ledger.agentName} · ${ag.code} · ₹100 per account brought into use`, LX + 36, LY + 86, { size: 16, color: C.mute, alpha: la });
     text(ctx, 'released only after 3 of 6 months of her own use', LX + 36, LY + 110, { size: 16, color: C.mute, alpha: la });
     const entries = data.ledger.entries;
-    const span = Math.max(1, entries.length);
     let released = 0, shown = 0;
-    const stackX = LX + 60, stackY = LY + 700;
+    // one pile of coins per month: payouts land in the month the account reaches 3 of 6
+    const baseY = LY + 720, colW = 31, x0c = LX + 60;
+    const perMonth = new Array(18).fill(0);
+    entries.forEach((e) => { perMonth[Math.max(0, Math.min(17, e.month - 25))]++; });
+    const step = Math.min(9, 330 / Math.max(1, ...perMonth));
+    const filled = new Array(18).fill(0);
     entries.forEach((e, k) => {
-      const te = 13.5 + ((e.month - 25) / 17) * 9 + (k % 5) * 0.04;
-      const p = seg(t, te, te + 0.6);
+      const mi = Math.max(0, Math.min(17, e.month - 25));
+      const te = 13.5 + (mi / 17) * 8.5 + (filled[mi] / Math.max(1, perMonth[mi])) * 0.45;
+      const slot = filled[mi]++;
+      const p = seg(t, te, te + 0.5);
       if (p <= 0) return;
       shown++;
-      if (e.status !== 'held') released += 100;
-      const col = k % 12, row = Math.floor(k / 12);
-      const x = stackX + col * 44, y = stackY - row * 30;
-      const yy = lerp(y - 300, y, easeOutCubic(p) * p + (1 - p) * 0);
-      const bounce = p >= 1 ? 0 : Math.sin(p * Math.PI) * -6;
+      released += 100;
+      const x = x0c + mi * colW, y = baseY - slot * step;
+      const yy = lerp(y - 160, y, easeOutCubic(p));
       ctx.save(); ctx.globalAlpha = la * clamp(p * 3);
-      ctx.fillStyle = e.status === 'back-check passed' ? hexA(C.goldSoft, 0.95) : C.gold;
-      ctx.beginPath(); ctx.ellipse(x, yy + bounce, 17, 9, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(120,80,10,0.9)'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = e.status === 'back-check passed' ? '#FFF1C9' : C.gold;
+      ctx.beginPath(); ctx.ellipse(x, yy, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(110,70,10,0.9)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.restore();
+      void k;
     });
+    for (let mi = 0; mi < 18; mi += 3) text(ctx, String(25 + mi), x0c + mi * colW, baseY + 34, { size: 15, font: 'mono', color: C.mute, align: 'center', alpha: la });
+    text(ctx, 'month paid', x0c + 17 * colW, baseY + 64, { size: 15, font: 'mono', color: C.mute, align: 'right', alpha: la });
+    const span = 0;
     void span;
     text(ctx, `₹${fmt(released)}`, LX + 36, LY + 200, { size: 56, weight: 800, font: 'display', color: C.goldSoft, alpha: la });
-    text(ctx, `released · ${shown} accounts in use`, LX + 36, LY + 236, { size: 17, color: C.mute, alpha: la });
+    text(ctx, `released · ${shown} accounts reached 3 of 6`, LX + 36, LY + 236, { size: 17, color: C.mute, alpha: la });
     const bc = entries.filter((e) => e.status === 'back-check passed').length;
-    chip(ctx, LX + 36, LY + 280, `${bc} random back-checks passed`, { color: C.goldSoft, icon: 'check', size: 15, alpha: la * seg(t, 20, 21) });
+    chip(ctx, LX + 36, LY + 284, `${bc} random back-checks passed (pale coins)`, { color: C.goldSoft, icon: 'check', size: 15, alpha: la * seg(t, 20, 21) });
     // held payout
     const ha = seg(t, 22.5, 24);
     if (ha > 0 && data.ledger.held.length) {
-      const hx = LX + LW - 120, hy = LY + 380;
+      const hx = LX + LW - 90, hy = LY + 200;
       const drop = easeOutCubic(seg(t, 22.5, 23.4));
       ctx.save(); ctx.globalAlpha = la * ha;
       ctx.fillStyle = 'rgba(239,83,80,0.15)';
@@ -354,8 +382,8 @@ export const accountability: SceneFn = ({ ctx, t, data }) => {
       ctx.strokeStyle = C.ember; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]); ctx.stroke();
       ctx.restore();
       text(ctx, '₹100', hx, lerp(hy - 114, hy + 6, drop), { size: 14, weight: 700, color: C.ember, align: 'center', alpha: la * ha });
-      chip(ctx, hx + 50, hy + 50, 'Held · back-check', { color: C.ember, icon: 'shield', size: 16, align: 'right', alpha: la * seg(t, 23.5, 24.5) });
-      text(ctx, `Agent ${data.ledger.heldAgent}: many tiny same-day self transactions`, LX + LW - 36, hy + 96, { size: 15, color: C.mute, align: 'right', alpha: la * seg(t, 24, 25) });
+      chip(ctx, hx + 50, hy + 110, 'Held · back-check', { color: C.ember, icon: 'shield', size: 16, align: 'right', alpha: la * seg(t, 23.5, 24.5) });
+      text(ctx, `Agent ${data.ledger.heldAgent}: many tiny same-day self transactions`, LX + LW - 36, hy + 150, { size: 15, color: C.mute, align: 'right', alpha: la * seg(t, 24, 25) });
     }
   }
 };
@@ -448,7 +476,7 @@ export const pilot: SceneFn = ({ ctx, t, data }) => {
 // ---------------------------------------------------------------- 10 Scale and close
 export const close: SceneFn = ({ ctx, fx, t, data, cache }) => {
   fillBg(ctx);
-  const fa = seg(t, 0.3, 1.5) * (1 - seg(t, 17.5, 19));
+  const fa = seg(t, 0.3, 1.5) * (1 - seg(t, 8.8, 10));
   if (fa > 0) {
     const vals = [2.26, 1.81, 0.9, 0.18];
     const labs = ['go quiet each year', 'after removing duplicates', 'reached by Setu', 'kept in use'];
@@ -475,7 +503,7 @@ export const close: SceneFn = ({ ctx, fx, t, data, cache }) => {
       }
       const y = cy + lane * Math.min(h, hs[0]) * (Math.abs(lane) * hs[0] > h / 2 ? hs[0] / Math.max(h, 1) : 1) * (h / hs[0]);
       const end = x > gx[3] - 40;
-      fx.pt(x, y, end ? 255 : 246, end ? 220 : 185, end ? 140 : 74, 0.22 * flow * fa, 1);
+      fx.pt(x, y, end ? 255 : 246, end ? 220 : 185, end ? 140 : 74, 0.34 * flow * fa, 1);
     }
     fx.flush(ctx, 1);
     gx.forEach((x, k) => {
