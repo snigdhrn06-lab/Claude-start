@@ -113,7 +113,7 @@ export const theQuiet: SceneFn = ({ ctx, fx, t, data }) => {
   // legend
   const lg = seg(t, 1.5, 3);
   const items: [string, string, string][] = [
-    [C.gold, 'In use', 'her own transaction in the last 3 months'],
+    [C.gold, 'Used recently', 'her own transaction in the last 3 months'],
     [C.ember, 'Quiet', 'no own transaction for 4 to 23 months'],
     ['#5C6276', 'Inoperative', '24 months without her own transaction'],
   ];

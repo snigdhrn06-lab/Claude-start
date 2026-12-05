@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useState } from 'react';
 import { useApp, Mode } from '../store';
 import { Icon } from '../ui/Icon';
 import { IconName } from '../ui/iconPaths';
-import { HISTORY_MONTHS, SCALES } from '../config';
+import { SCALES } from '../config';
 
 const MODES: { id: Mode; label: string; icon: IconName }[] = [
   { id: 'judge', label: 'Judge Mode', icon: 'film' },
@@ -13,7 +13,6 @@ const MODES: { id: Mode; label: string; icon: IconName }[] = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const mode = useApp((s) => s.mode);
-  const month = useApp((s) => s.month);
   const presenter = useApp((s) => s.presenter);
   const set = useApp((s) => s.set);
   const [idle, setIdle] = useState(false);
@@ -34,10 +33,9 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [mode]);
 
   const judge = mode === 'judge';
-  const live = month - HISTORY_MONTHS;
   return (
     <div className={`fixed inset-0 ${presenter ? 'presenter' : ''} ${presenter && idle ? 'idle' : ''}`}>
-      <div className={`absolute inset-0 ${judge ? '' : 'pl-[76px]'}`}>{children}</div>
+      <div className={`absolute top-0 right-0 bottom-0 ${judge ? 'left-0' : 'left-[76px]'}`}>{children}</div>
       {/* left rail */}
       <nav className={`absolute left-0 top-0 bottom-0 w-[76px] flex flex-col items-center gap-2 pt-6 z-30 transition-opacity duration-300 ${judge ? (railShow ? 'opacity-100' : 'opacity-0 pointer-events-none') : 'opacity-100'} ${judge ? 'bg-transparent' : 'bg-ink-900 border-r hair'}`} style={judge ? { bottom: 96 } : undefined}>
         <div className="deva text-gold text-[26px] font-bold mb-4 select-none" title="Setu">सेतु</div>
@@ -51,13 +49,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </nav>
       {/* top right: always visible */}
       <div className="absolute top-5 right-6 z-40 flex items-center gap-3 pointer-events-none">
-        {!judge && (
-          <div className="glass rounded-full px-4 py-1.5 text-[14px] pointer-events-auto">
-            <span className="mono">Month {month}</span>
-            <span className="text-mute"> · {live > 0 ? `Setu live for ${live} month${live === 1 ? '' : 's'}` : 'before go-live'}</span>
-          </div>
-        )}
-        <div className="rounded-full px-4 py-1.5 mono text-[13px] tracking-[0.14em] text-gold-soft border border-gold/40 bg-ink-950/70 backdrop-blur" title="Everything here is a simulation on synthetic data">SIMULATION · SYNTHETIC DATA</div>
+        <div className="rounded-full px-4 py-1.5 mono text-[16px] tracking-[0.1em] text-gold-soft border border-gold/40 bg-ink-950/70 backdrop-blur" title="Everything here is a simulation on synthetic data">SIMULATION · SYNTHETIC DATA</div>
       </div>
       {settings && <Settings onClose={() => setSettings(false)} />}
     </div>

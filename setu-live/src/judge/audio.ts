@@ -12,10 +12,12 @@ export function initAudio() {
   if (ready || typeof window === 'undefined' || location.protocol === 'file:') return;
   ready = true;
   const base = './audio/';
-  music = new Howl({ src: [base + 'music.mp3'], loop: true, volume: 0.35, html5: true, onloaderror: () => { music = null; } });
+  // only create players for files that exist, so a missing file never logs an error
+  const exists = (u: string) => fetch(u, { method: 'HEAD' }).then((r) => r.ok && !(r.headers.get('content-type') ?? '').includes('text/html')).catch(() => false);
+  exists(base + 'music.mp3').then((ok) => { if (ok) music = new Howl({ src: [base + 'music.mp3'], loop: true, volume: 0.35, html5: true, onloaderror: () => { music = null; } }); });
   CHAPTERS.forEach((c, i) => {
-    const h = new Howl({ src: [base + `ch${c.num}.mp3`], volume: 1, html5: true, onloaderror: () => { narr.delete(i); } });
-    narr.set(i, h);
+    const u = base + `ch${c.num}.mp3`;
+    exists(u).then((ok) => { if (ok) narr.set(i, new Howl({ src: [u], volume: 1, html5: true, onloaderror: () => { narr.delete(i); } })); });
   });
 }
 

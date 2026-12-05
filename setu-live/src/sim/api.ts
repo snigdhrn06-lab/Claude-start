@@ -6,7 +6,7 @@ import { FEATURES, NF, featurize, Tier } from './features';
 import { Bundle, BuildOptions, Progress, buildAll, judgeData, JudgeData, accId, maskId, reasonCodes, record, AccountRecord, ReasonCode, defaultPolicy } from './world';
 import { codedId, runSetu, scorecard, ScoreRow, MonthStats } from './pipeline';
 import { powerMde } from './metrics';
-import { TierResult, DN_CODE } from './model';
+import { TierResult, DN_CODE, trainTier } from './model';
 import { factNum } from '../data/facts';
 
 let B: Bundle | null = null;
@@ -40,6 +40,13 @@ export interface AgentView {
   capacity: number; load: number;
   earnings: { baseEstimate: number; released: number; pending: number; held: number; releasedCount: number; pendingCount: number };
   agents: { id: number; code: string; name: string }[];
+}
+
+export interface ExportView {
+  month: number; k: number; released: number; suppressedCells: number; suppressedAccounts: number;
+  rows: { coded_id: string; village: string; cause: string; fix: string; rail: string; owner: string; risk_band: string }[];
+  diff: { village: string; cause: string; before: number; after: number }[];
+  fieldsDropped: string[];
 }
 
 export interface SandboxParams {
@@ -152,7 +159,7 @@ export const api = {
       if (c < 0) continue;
       if (filter.cause !== undefined && filter.cause >= 0 && c !== filter.cause) continue;
       vf[acc.village[i]][c]++;
-      if (acc.female[i]) vw[acc.village[i]]++;
+      if (acc.female[i] && c !== DN_CODE) vw[acc.village[i]]++;
     }
     const villages = d.villages.map((v, j) => {
       const sup = vf[j].map((x) => x > 0 && x < k);
@@ -238,6 +245,51 @@ export const api = {
     };
   },
 
+  // The coded flags file that crosses the bank boundary for one month, after the privacy gate.
+  exportFlags(month: number): ExportView {
+    const b = B!;
+    const { acc, d } = b;
+    const st = b.setu.state;
+    const thr = b.policy.threshold, k = b.policy.k;
+    const cells = (m: number) => {
+      const mo = Math.max(0, Math.min(LIVE_MONTHS - 1, m - HISTORY_MONTHS - 1));
+      const cnt = new Map<string, number[]>();
+      for (let i = 0; i < acc.n; i++) {
+        if (st.riskHist[i * LIVE_MONTHS + mo] < thr) continue;
+        const c = st.causeHist[i * LIVE_MONTHS + mo];
+        if (c < 0) continue;
+        const key = `${acc.village[i]}|${c}`;
+        const a = cnt.get(key) ?? [];
+        a.push(i);
+        cnt.set(key, a);
+      }
+      return cnt;
+    };
+    const now = cells(month);
+    const prev = month > HISTORY_MONTHS + 1 ? cells(month - 1) : new Map<string, number[]>();
+    const rows: ExportView['rows'] = [];
+    let suppressedCells = 0, suppressedAccounts = 0, released = 0;
+    for (const [key, ids] of now) {
+      if (ids.length < k) { suppressedCells++; suppressedAccounts += ids.length; continue; }
+      const [v, c] = key.split('|').map(Number);
+      for (const i of ids) {
+        released++;
+        if (rows.length < 400) rows.push({ coded_id: codedId(b.opts.seed, i, month), village: d.villages[v].code, cause: CAUSES[c], fix: CAUSE_FIX[CAUSES[c]].fix, rail: CAUSE_FIX[CAUSES[c]].rail, owner: CAUSE_FIX[CAUSES[c]].owner, risk_band: 'High' });
+      }
+    }
+    const diff: ExportView['diff'] = [];
+    const keys = new Set([...now.keys(), ...prev.keys()]);
+    for (const key of keys) {
+      const a = now.get(key)?.length ?? 0, p0 = prev.get(key)?.length ?? 0;
+      const ra = a >= k ? a : 0, rp = p0 >= k ? p0 : 0;
+      if (ra === rp) continue;
+      const [v, c] = key.split('|').map(Number);
+      diff.push({ village: d.villages[v].code, cause: CAUSES[c], before: rp, after: ra });
+    }
+    diff.sort((x, y) => Math.abs(y.after - y.before) - Math.abs(x.after - x.before));
+    return { month, k, released, suppressedCells, suppressedAccounts, rows, diff: diff.slice(0, 40), fieldsDropped: ['name', 'Aadhaar number', 'phone', 'account number', 'exact balance', 'transaction history'] };
+  },
+
   recordOutcome(agent: number, i: number, outcome: string): number {
     const k = extraOutcomes.findIndex((e) => e.i === i && e.agent === agent);
     if (k >= 0) extraOutcomes.splice(k, 1);
@@ -254,7 +306,6 @@ export const api = {
     const models = b.tiers[p.tier];
     let causeModels = models;
     if (Math.abs(p.stage0Share - A.stage0Share.value) > 1e-6) {
-      const { trainTier } = await import('./model');
       causeModels = trainTier(b.acc, b.prep, b.opts.seed, p.tier, { stage0Share: p.stage0Share });
     }
     const pol = { ...defaultPolicy(p.threshold), capacity: p.capacity, bonus: p.bonus, shgShare: p.shgShare, k: p.k, tier: p.tier, retrain: false };

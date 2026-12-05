@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
     base: './',
     plugins: [react(), ...(single ? [viteSingleFile({ removeViteModuleLoader: true })] : [])],
     worker: {
-      format: 'es',
+      format: single ? 'iife' : 'es',
     },
     build: {
       outDir: single ? 'dist-single' : 'dist',

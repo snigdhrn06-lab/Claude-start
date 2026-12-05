@@ -169,7 +169,7 @@ export const visit: SceneFn = ({ ctx, fx, t, data }) => {
   fillBg(ctx);
   const S = data.sunita;
   const IX = 520, IY = 400;
-  const ia = seg(t, 0.3, 1.5) * (1 - seg(t, 8.8, 10.2));
+  const ia = seg(t, 0.3, 1.5) * (1 - seg(t, 8.2, 9.2));
   // iris scanner
   if (ia > 0) {
     const ok = seg(t, 5.2, 5.8);
@@ -213,7 +213,7 @@ export const visit: SceneFn = ({ ctx, fx, t, data }) => {
     text(ctx, 'iris at the agent · AePS', x + 584, y + 52, { size: 15, color: C.mute, align: 'right', alpha: ra });
   }
   // compact ribbon months 19..42
-  const ba = seg(t, 9, 10.5);
+  const ba = seg(t, 9.6, 11);
   if (ba > 0) {
     const x0 = 160, x1 = 1180, m0 = 19, m1 = 42;
     const xOf = (m: number) => x0 + ((m - m0) / (m1 - m0)) * (x1 - x0);

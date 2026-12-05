@@ -36,6 +36,7 @@ export function App() {
         const data = await call.init({ seed, scale, someoneElse: false }, simMode === 'worker' ? proxy(onProgress) : onProgress);
         const cache = buildCache(data);
         set({ data, cache, simMode, status: 'ready' });
+        (window as any).__ready = true;
       } catch (e) {
         console.error(e);
         set({ status: 'error', error: String(e) });
