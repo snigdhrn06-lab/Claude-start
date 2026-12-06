@@ -37,6 +37,20 @@ const list = [
   { id: 'deposits_upper', value: 640, display: 'up to about ₹640 crore extra deposits a year (upper bound)', source: 'Team calculation', status: 'team-calculation' },
   { id: 'bc_pay_today', value: 15, display: 'agents earn up to about ₹15 a transaction', source: 'Dvara Research, as cited', status: 'verified' },
   { id: 'pilot_power', value: [240, 3, 100, 0.2, 0.05], display: 'about 240 agent areas, 3 arms, ~100 at-risk accounts each, p = 0.2, ICC 0.05 → MDE about 4 to 5 percentage points', source: 'Team assumptions', status: 'team-calculation' },
+  // From the team's finals deck (v4). Statuses stay 'to-verify' until the team re-checks each source.
+  { id: 'accounts_aug2026', value: 59.04, display: '59.04 crore Jan Dhan accounts (Aug 2026, the base for the 26%)', source: 'PMJDY, as cited in team deck v4', status: 'to-verify' },
+  { id: 'women_share', value: 55.7, display: '55.7% of Jan Dhan accounts are held by women', source: 'PMJDY, as cited in team deck v4', status: 'to-verify' },
+  { id: 'villages_5km', value: 99.92, display: '99.92% of villages have a banking point within 5 km', source: 'DFS, as cited in team deck v4', status: 'to-verify' },
+  { id: 'fi_index_prev', value: 64.2, display: 'RBI FI-Index 64.2 (earlier reading), now 70.0', source: 'RBI, as cited in team deck v4', status: 'to-verify' },
+  { id: 'dormancy_series', value: [39.6, 14.3, 20.2, 20.9, 23.3, 26.0], display: 'Inoperative share: Mar 2017 39.6%, Nov 2021 14.3%, Dec 2023 20.2%, Nov 2024 20.9%, Jul 2025 23.3%, Aug 2026 26.0%', source: 'Ministry of Finance replies, as cited in team deck v4', status: 'to-verify' },
+  { id: 'went_inoperative', value: 2.33, display: '+2.33 crore accounts went inoperative in the same year +3.01 crore were opened', source: 'Team calculation from PMJDY data (deck v4)', status: 'team-calculation' },
+  { id: 'state_share', value: [53, 30.7, 30.2, 25.4, 22.7, 17.8], display: '53% of unused accounts are in 5 states: UP 30.7, MP 30.2, Maharashtra 25.4, Bihar 22.7, West Bengal 17.8 (% of the state\'s accounts unused; unit to confirm)', source: 'Team deck v4', status: 'to-verify' },
+  { id: 'bank_share', value: [33, 32, 25, 9, 8], display: 'Unused share by bank: Bank of India 33%, Union 32%, SBI 25%, Punjab & Sind 9%, IOB 8% (unit to confirm)', source: 'Team deck v4', status: 'to-verify' },
+  { id: 'findex_gap', value: [16, 26], display: 'Findex inactive 16% vs PMJDY inoperative 26%: part of the gap is duplicate accounts', source: 'World Bank Global Findex and PMJDY, as cited in team deck v4', status: 'to-verify' },
+  { id: 'camps', value: 2.67, display: '2.67 lakh saturation camps, and +2.33 crore still went inoperative', source: 'DFS, as cited in team deck v4', status: 'to-verify' },
+  { id: 'impact_scenarios', value: [2.2, 7.3, 18.0, 20.5, 37.9, 1237, 441, 239, 222, 166], display: 'Kept in use a year: 2.2, 7.3, 18.0, 20.5 or 37.9 lakh accounts, at ₹1,237, ₹441, ₹239, ₹222 or ₹166 each', source: 'Team calculation (deck v4)', status: 'team-calculation' },
+  { id: 'pilot_design', value: [8, 3], display: 'Pilot: 8 blocks in Bihar and UP, 3 groups (Setu + bonus, Setu only, comparison)', source: 'Team design (deck v4)', status: 'team-calculation' },
+  { id: 'dpdp_date', value: '14 May 2027', display: 'DPDP Rules in force 14 May 2027', source: 'MeitY, as cited in team deck v4', status: 'to-verify' },
 ] as const satisfies readonly Fact[];
 
 export type FactId = (typeof list)[number]['id'];

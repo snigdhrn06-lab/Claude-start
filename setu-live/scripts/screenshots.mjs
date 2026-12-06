@@ -1,4 +1,4 @@
-// Captures one screenshot per Judge Mode chapter (at the midpoint, or at times given on the
+// Captures one screenshot per Judge Mode chapter (at its hold, or at times given on the
 // command line) for visual review. Usage: node scripts/screenshots.mjs [dist] [t1 t2 ...]
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -19,7 +19,6 @@ const server = createServer(async (req, res) => {
   } catch { res.writeHead(404); res.end(); }
 }).listen(4179);
 
-const CH = [0, 25, 65, 100, 140, 170, 250, 290, 320, 350, 380, 410];
 const out = resolve('shots');
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -33,7 +32,8 @@ await page.waitForFunction(() => window.__film, null, { timeout: 120000 });
 console.log('ready in', ((Date.now() - t0) / 1000).toFixed(1), 's');
 await page.mouse.move(1900, 10);
 await page.evaluate(() => window.__film.hideControls());
-const list = times.length ? times : CH.slice(0, -1).map((s, i) => (s + CH[i + 1]) / 2);
+// default: every chapter's hold (the yellow dot), where the whole board is on screen
+const list = times.length ? times : (await page.evaluate(() => window.__film.holds)).map((h) => h + 0.6);
 for (const t of list) {
   await page.evaluate((t) => window.__film.seek(t), t);
   await page.waitForTimeout(350);

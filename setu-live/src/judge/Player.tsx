@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useApp } from '../store';
-import { CUTS, Cut, FULL, fmtTime, locate } from './film';
+import { CUTS, Cut, FULL, fmtTime, holdTimes, locate } from './film';
 import { FilmRenderer } from './frame';
 import { CHAPTERS } from './script';
 import { chapterThumbs } from './thumbs';
@@ -46,9 +46,15 @@ export function Player() {
   const idleTimer = useRef<number>(0);
   const [thumbs, setThumbs] = useState<string[]>([]);
   const [exiting, setExiting] = useState<string | null>(null);
+  // auto-hold: playback stops on each chapter's yellow dot, with the whole board on screen
+  const [hold, setHold] = useState(true);
+  const holdRef = useRef(true);
+  const ambRef = useRef(0);
+  const holds = useMemo(() => holdTimes(cut), [cut]);
 
   useEffect(() => { playingRef.current = playing; dirty.current = true; }, [playing]);
   useEffect(() => { speedRef.current = speed; }, [speed]);
+  useEffect(() => { holdRef.current = hold && !recording; }, [hold, recording]);
   useEffect(() => { captionsRef.current = captions; dirty.current = true; }, [captions]);
   useEffect(() => { controlsRef.current = !bare && (controls || !playing); dirty.current = true; }, [controls, playing, bare]);
   useEffect(() => { tRef.current = Math.min(tRef.current, cut.total); dirty.current = true; }, [cut]);
@@ -85,15 +91,23 @@ export function Player() {
     const loop = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
+      ambRef.current += dt;
       if (playingRef.current) {
-        tRef.current += dt * speedRef.current;
+        const prev = tRef.current;
+        let next = prev + dt * speedRef.current;
+        if (cut.autoHold && holdRef.current) {
+          const h = holdTimes(cut).find((x) => x > prev + 1e-4 && x <= next);
+          if (h !== undefined) { next = h; playingRef.current = false; setPlaying(false); }
+        }
+        tRef.current = next;
         if (tRef.current >= cut.total) { tRef.current = cut.total - 1e-3; playingRef.current = false; setPlaying(false); }
-        dirty.current = true;
       }
+      // the board stays alive while held, so every frame is drawn
+      dirty.current = true;
       const r = rendererRef.current;
       if (r && dirty.current) {
         dirty.current = false;
-        const L = r.render(cut, tRef.current, data, cache, { captions: captionsRef.current, captionLift: controlsRef.current ? 96 : 0, grain: true });
+        const L = r.render(cut, tRef.current, data, cache, { captions: captionsRef.current, captionLift: controlsRef.current ? 96 : 0, grain: true, amb: ambRef.current });
         if (L.seg.chapter !== lastChapter) { lastChapter = L.seg.chapter; setTick((x) => x + 1); }
         syncAudio(playingRef.current, L.seg.chapter, L.scene, speedRef.current, true);
       }
@@ -109,9 +123,19 @@ export function Player() {
   const seek = useCallback((t: number) => { tRef.current = Math.max(0, Math.min(cut.total - 1e-3, t)); dirty.current = true; }, [cut]);
   // hook for the screenshot script and the README's presenter tips
   useEffect(() => {
-    (window as any).__film = { seek: (t: number) => seek(t), total: cut.total, setCut: (id: string) => setCutId(id), captions: (on: boolean) => setCaptions(on), hideControls: () => setBare(true) };
-  }, [seek, cut]);
+    (window as any).__film = { seek: (t: number) => seek(t), total: cut.total, holds, setCut: (id: string) => setCutId(id), captions: (on: boolean) => setCaptions(on), hideControls: () => setBare(true) };
+  }, [seek, cut, holds]);
   const L = locate(cut, tRef.current);
+  /** Play/pause. Playing from a hold moves straight on to the next chapter. */
+  const togglePlay = useCallback(() => {
+    if (playingRef.current) { setPlaying(false); return; }
+    const t = tRef.current;
+    const k = holds.findIndex((h) => Math.abs(h - t) < 0.06);
+    if (k >= 0 && cut.autoHold && holdRef.current && k < cut.segments.length - 1) { tRef.current = cut.segments[k + 1].start + 0.001; dirty.current = true; }
+    else if (t >= cut.total - 0.05) { tRef.current = 0; }
+    setPlaying(true);
+  }, [holds, cut]);
+  const jumpBoard = (k: number) => { const s = cut.segments[Math.max(0, Math.min(cut.segments.length - 1, k))]; seek(s.start + s.hold); setPlaying(false); };
   const jumpSeg = (k: number) => { const s = cut.segments[Math.max(0, Math.min(cut.segments.length - 1, k))]; seek(s.start + 0.001); };
 
   const poke = useCallback(() => {
@@ -138,7 +162,9 @@ export function Player() {
       if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
       const k = e.key;
       const segIdx = locate(cut, tRef.current).index;
-      if (k === ' ' || k === 'k' || k === 'K') { e.preventDefault(); setPlaying((p) => !p); }
+      if (k === ' ' || k === 'k' || k === 'K') { e.preventDefault(); togglePlay(); }
+      else if (k === 'h' || k === 'H') setHold((h) => !h);
+      else if (k === 'b' || k === 'B') jumpBoard(segIdx);
       else if (k === 'ArrowLeft' && e.shiftKey) jumpSeg(segIdx - (tRef.current - cut.segments[segIdx].start < 1.5 ? 1 : 0));
       else if (k === 'ArrowRight' && e.shiftKey) jumpSeg(segIdx + 1);
       else if (k === 'ArrowLeft') seek(tRef.current - 5);
@@ -158,7 +184,7 @@ export function Player() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [cut, seek, explore, poke]);
+  }, [cut, seek, explore, poke, togglePlay]);
 
   // record film (hidden button in settings dispatches this event)
   useEffect(() => {
@@ -222,12 +248,12 @@ export function Player() {
   const onTrackUp = () => { dragging.current = false; };
 
   const hoverSeg = hover ? locate(cut, hover.t).seg : null;
-  const atEnd = cut.id === 'full' && L.seg.chapter === 10 && L.scene > 24;
+  const atEnd = cut.id === 'full' && L.seg.chapter === 10 && L.scene >= CHAPTERS[10].build;
   const curIdx = L.index;
 
   return (
     <div className={`fixed inset-0 bg-black ${!controls && playing ? 'cursor-none' : ''}`} onMouseMove={poke} onClick={() => setMenu(null)}>
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" onClick={(e) => { e.stopPropagation(); setPlaying((p) => !p); poke(); }} />
+      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" onClick={(e) => { e.stopPropagation(); togglePlay(); poke(); }} />
 
       {/* explore transition: the frame zooms away into the console */}
       <AnimatePresence>
@@ -252,7 +278,7 @@ export function Player() {
               <div className="absolute top-1/2 -translate-y-1/2 h-[6px] rounded-full bg-white/[0.07]" style={{ left: `${(cut.segments[curIdx].start / cut.total) * 100}%`, width: `${(cut.segments[curIdx].duration / cut.total) * 100}%`, boxShadow: '0 0 0 1px rgba(246,185,74,0.25)' }} />
               <div ref={fillRef} className="absolute left-0 top-1/2 -translate-y-1/2 h-[6px] rounded-full" style={{ background: '#F4EFE6' }} />
               {cut.segments.map((s, k) => {
-                const left = `${(s.start / cut.total) * 100}%`;
+                const left = `${(holds[k] / cut.total) * 100}%`;
                 if (k === curIdx)
                   return (
                     <div key={k} className="absolute top-1/2" style={{ left }}>
@@ -260,7 +286,7 @@ export function Player() {
                       <span className="chapter-dot-current absolute left-0 top-0 w-[14px] h-[14px] rounded-full" style={{ background: '#F6B94A', boxShadow: '0 0 14px 3px rgba(246,185,74,0.65)' }} />
                     </div>
                   );
-                return <span key={k} className="absolute top-1/2 w-[11px] h-[11px] rounded-full -translate-x-1/2 -translate-y-1/2" style={{ left, background: k < curIdx ? '#F4EFE6' : 'transparent', border: k < curIdx ? 'none' : '2px solid rgba(244,239,230,0.7)' }} />;
+                return <span key={k} className="absolute top-1/2 w-[11px] h-[11px] rounded-full -translate-x-1/2 -translate-y-1/2" style={{ left, background: tRef.current >= holds[k] ? '#F4EFE6' : 'transparent', border: tRef.current >= holds[k] ? 'none' : '2px solid rgba(244,239,230,0.7)' }} />;
               })}
               {hover && hoverSeg && (
                 <div className="absolute bottom-9 -translate-x-1/2 glass rounded-2xl p-2 w-[336px] pointer-events-none" style={{ left: Math.max(170, Math.min(hover.x, (trackRef.current?.clientWidth ?? 0) - 170)) }}>
@@ -277,7 +303,7 @@ export function Player() {
           {/* controls */}
           <div className="flex items-center justify-between px-8 pt-1">
             <div className="flex items-center gap-1">
-              <CtlBtn label={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={() => setPlaying((p) => !p)} icon={playing ? 'pause' : 'play'} big />
+              <CtlBtn label={playing ? 'Pause (Space)' : 'Play (Space)'} onClick={togglePlay} icon={playing ? 'pause' : 'play'} big />
               <CtlBtn label="Back 10 s (J)" onClick={() => seek(tRef.current - 10)} icon="rewind" />
               <CtlBtn label="Forward 10 s (L)" onClick={() => seek(tRef.current + 10)} icon="forward" />
               <CtlBtn label="Previous chapter (Shift ←)" onClick={() => jumpSeg(curIdx - (tRef.current - cut.segments[curIdx].start < 1.5 ? 1 : 0))} icon="prev" />
@@ -288,9 +314,10 @@ export function Player() {
               <span ref={timeRef} className="mono text-[15px] text-mute" />
             </div>
             <div className="flex items-center gap-1 relative">
+              {cut.autoHold && <button className={`btn !px-3 !py-1.5 text-[14px] ${hold ? 'text-gold' : ''}`} title="Stop on each yellow dot (H)" onClick={(e) => { e.stopPropagation(); setHold((h) => !h); }}>{hold ? '● Hold at dots' : '○ Hold off'}</button>}
               <CtlBtn label="Captions (C)" onClick={() => setCaptions((c) => !c)} icon="cc" active={captions} />
               <button className="btn !px-3 !py-1.5 mono text-[14px]" onClick={(e) => { e.stopPropagation(); setMenu(menu === 'speed' ? null : 'speed'); }}>{speed}×</button>
-              <button className="btn !px-3 !py-1.5 text-[14px]" onClick={(e) => { e.stopPropagation(); setMenu(menu === 'cut' ? null : 'cut'); }}>{cut.id === 'full' ? 'Full (6:50)' : cut.id === 'express' ? 'Express (2:00)' : 'Q&A clip'}</button>
+              <button className="btn !px-3 !py-1.5 text-[14px]" onClick={(e) => { e.stopPropagation(); setMenu(menu === 'cut' ? null : 'cut'); }}>{cut.id === 'full' ? `Full · builds ${fmtTime(cut.total)}` : cut.id === 'express' ? 'Express (2:00)' : 'Q&A clip'}</button>
               <CtlBtn label="Chapters" onClick={() => setDrawer((d) => !d)} icon="chapters" />
               <button className="btn btn-teal !py-1.5 text-[14px]" onClick={explore} title="Pause and explore (E)"><Icon name="explore" size={18} />Pause and explore</button>
               <CtlBtn label="Fullscreen (F)" onClick={toggleFs} icon="fullscreen" />
@@ -320,10 +347,10 @@ export function Player() {
           <motion.div initial={{ x: 480 }} animate={{ x: 0 }} exit={{ x: 480 }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }} className="absolute right-0 top-0 bottom-[96px] w-[460px] glass rounded-none border-y-0 border-r-0 overflow-y-auto p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4"><h2 className="text-xl font-bold">Chapters</h2><button className="btn !px-2 !py-1" onClick={() => setDrawer(false)}><Icon name="cross" size={18} /></button></div>
             {cut.segments.map((s, k) => (
-              <button key={k} className={`w-full flex gap-3 p-2 rounded-xl text-left hover:bg-white/5 ${k === curIdx ? 'bg-white/[0.06] ring-1 ring-gold/40' : ''}`} onClick={() => { jumpSeg(k); setDrawer(false); }}>
+              <button key={k} className={`w-full flex gap-3 p-2 rounded-xl text-left hover:bg-white/5 ${k === curIdx ? 'bg-white/[0.06] ring-1 ring-gold/40' : ''}`} onClick={() => { jumpBoard(k); setDrawer(false); }}>
                 <div className="w-[150px] h-[84px] rounded-lg bg-black overflow-hidden shrink-0">{thumbs[s.chapter] && <img src={thumbs[s.chapter]} className="w-full h-full object-cover" />}</div>
                 <div className="min-w-0">
-                  <div className="mono text-[13px] text-mute">{s.num} · {fmtTime(s.duration)}</div>
+                  <div className="mono text-[13px] text-mute">{s.num} · build {Math.round(s.hold)} s</div>
                   <div className="font-semibold text-[16px] leading-tight">{s.title}</div>
                   <div className="text-[13px] text-mute leading-snug mt-0.5">{s.summary}</div>
                 </div>
@@ -338,7 +365,7 @@ export function Player() {
           <div className="glass rounded-3xl p-8 w-[620px]">
             <h2 className="text-2xl font-bold mb-4">Keyboard</h2>
             <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-[17px]">
-              {[['Space / K', 'Play or pause'], ['← / →', 'Back or forward 5 s'], ['Shift + ← / →', 'Previous or next chapter'], ['J / L', 'Back or forward 10 s'], ['1 to 9, 0', 'Jump to chapter'], ['C', 'Captions'], ['F', 'Fullscreen'], ['E', 'Pause and explore'], [', and .', 'Frame step when paused'], ['?', 'This overlay']].map(([k, v]) => (
+              {[['Space / K', 'Play, or move on from a dot'], ['H', 'Hold at yellow dots on or off'], ['B', 'Jump to this chapter\'s full board'], ['← / →', 'Back or forward 5 s'], ['Shift + ← / →', 'Previous or next chapter'], ['J / L', 'Back or forward 10 s'], ['1 to 9, 0', 'Jump to chapter'], ['C', 'Captions'], ['F', 'Fullscreen'], ['E', 'Pause and explore'], [', and .', 'Frame step when paused'], ['?', 'This overlay']].map(([k, v]) => (
                 <div key={k} className="contents"><span className="mono text-gold">{k}</span><span>{v}</span></div>
               ))}
             </div>

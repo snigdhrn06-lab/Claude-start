@@ -51,12 +51,12 @@ export function paths(d: District): Paths {
   return c;
 }
 
-export interface MapOpts { alpha?: number; rivers?: number; roads?: number; blocks?: number; rails?: number; labels?: number; month?: number; fill?: number }
+export interface MapOpts { alpha?: number; rivers?: number; roads?: number; blocks?: number; rails?: number; labels?: number; month?: number; fill?: number; cx?: number; cy?: number }
 
 export function drawMap(ctx: Ctx, cam: Cam, data: JudgeData, o: MapOpts = {}) {
   const d = data.district;
   const P = paths(d);
-  const { s, tx, ty } = camXform(cam);
+  const { s, tx, ty } = camXform(cam, o.cx, o.cy);
   const a = o.alpha ?? 1;
   if (a <= 0.002) return;
   ctx.save();
@@ -146,8 +146,8 @@ export function lightAt(light: Uint8Array, i: number, mf: number): [number, numb
 }
 
 /** Draw every account as a point of light, coloured by its state in month mf. */
-export function drawAccounts(fx: FX, cam: Cam, data: JudgeData, light: Uint8Array, mf: number, o: { alpha?: number; filter?: (i: number) => number } = {}) {
-  const { s, tx, ty } = camXform(cam);
+export function drawAccounts(fx: FX, cam: Cam, data: JudgeData, light: Uint8Array, mf: number, o: { alpha?: number; filter?: (i: number) => number; cx?: number; cy?: number } = {}) {
+  const { s, tx, ty } = camXform(cam, o.cx, o.cy);
   const a = o.alpha ?? 1;
   const zoomBoost = Math.min(3, 0.75 + cam.zoom * 0.25);
   const n = data.n;

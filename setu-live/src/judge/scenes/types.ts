@@ -14,7 +14,9 @@ export interface SceneCtx {
   ctx: CanvasRenderingContext2D;
   fx: FX;
   t: number; // scene seconds (nominal timeline)
-  dur: number; // nominal duration
+  dur: number; // nominal duration (equals build)
+  build: number; // scene time at which the board is complete (the hold)
+  amb: number; // ambient clock in seconds: keeps the finished board alive while held
   data: JudgeData;
   cache: SceneCache;
   thumb?: boolean;

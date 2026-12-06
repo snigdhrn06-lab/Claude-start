@@ -11,7 +11,7 @@ export function font(size: number, weight = 500, fam: TextOpts['font'] = 'body')
   return `${weight} ${size}px ${FONT[fam ?? 'body']}`;
 }
 
-export const MIN_TEXT = 16;
+export const MIN_TEXT = 20;
 
 export function text(ctx: Ctx, s: string, x: number, y: number, o: TextOpts = {}) {
   if (o.alpha !== undefined && o.alpha <= 0.002) return;
