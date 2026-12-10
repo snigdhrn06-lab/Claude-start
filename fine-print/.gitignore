@@ -1,0 +1,8 @@
+node_modules
+dist
+.vercel
+.env
+.env.local
+*.tsbuildinfo
+e2e/screenshots
+e2e/out
