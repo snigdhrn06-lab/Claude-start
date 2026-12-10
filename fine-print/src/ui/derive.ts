@@ -1,5 +1,6 @@
+import { metricLabel } from '../content/terms';
 import {
-  AUDIT_COST, METRICS, METRIC_LABEL, TC, fullCycleByOrigin, normaliseWeights, sanitisePlan,
+  AUDIT_COST, METRICS, TC, fullCycleByOrigin, normaliseWeights, sanitisePlan,
   type GameState, type Metric, type Plan, type QuarterResult,
 } from '../engine';
 import { auditLabel, capLabel, curveLabel, pct } from './format';
@@ -10,7 +11,7 @@ export function fullCycle(game: GameState): Record<number, number> {
   return fullCycleByOrigin(game.ledger);
 }
 
-/** RM whose quarter of work was worth least to the bank (full-cycle, own items only). */
+/** RM whose quarter of work was worth least to the bank (real-profit, own items only). */
 export function lowestValueRm(r: QuarterResult) {
   return [...r.rms].sort((a, b) => a.trueValueOrigin - b.trueValueOrigin)[0];
 }
@@ -34,7 +35,7 @@ export function planSentences(planIn: Plan): string[] {
   if (plan.variableShare === 0 || w.length === 0) {
     out.push('Every RM earns a fixed ₹3.0L a quarter. Nothing they do changes their pay this quarter.');
   } else {
-    out.push(`${pct(plan.variableShare)} of target pay (₹${(plan.variableShare * TC).toFixed(2)}L of ₹3.0L) depends on a score built from ${w.map(([m, x]) => `${METRIC_LABEL[m].toLowerCase()} (${pct(x)})`).join(', ')}.`);
+    out.push(`${pct(plan.variableShare)} of target pay (₹${(plan.variableShare * TC).toFixed(2)}L of ₹3.0L) depends on a score built from ${w.map(([m, x]) => `${metricLabel(m).toLowerCase()} (${pct(x)})`).join(', ')}.`);
     if (plan.curve === 'cliff') out.push('Below 90% of target the variable pay is zero; at 90% it all switches on.');
     if (plan.curve === 'accelerator') out.push('Above 100% of target each point of score pays 1.5 times as much.');
     out.push(plan.cap >= 3 ? 'There is no practical cap (the payout tops out at 300%).' : `The payout stops rising at ${capLabel(plan.cap)} of target.`);
@@ -52,17 +53,17 @@ export function planDiff(prev: Plan | null, nextIn: Plan): string[] {
   if (!prev) return [];
   const a = sanitisePlan(prev), b = sanitisePlan(nextIn);
   const d: string[] = [];
-  if (a.variableShare !== b.variableShare) d.push(`Variable share ${pct(a.variableShare)} → ${pct(b.variableShare)}`);
+  if (a.variableShare !== b.variableShare) d.push(`Bonus share ${pct(a.variableShare)} → ${pct(b.variableShare)}`);
   const wa = normaliseWeights(a.weights), wb = normaliseWeights(b.weights);
-  for (const m of METRICS) if (Math.abs(wa[m] - wb[m]) > 0.005) d.push(`${METRIC_LABEL[m]} weight ${pct(wa[m])} → ${pct(wb[m])}`);
+  for (const m of METRICS) if (Math.abs(wa[m] - wb[m]) > 0.005) d.push(`${metricLabel(m)} weight ${pct(wa[m])} → ${pct(wb[m])}`);
   if (a.curve !== b.curve) d.push(`Curve ${curveLabel[a.curve]} → ${curveLabel[b.curve]}`);
   if (a.cap !== b.cap) d.push(`Cap ${capLabel(a.cap)} → ${capLabel(b.cap)}`);
   if (a.accountRule !== b.accountRule) d.push(`Account rule ${a.accountRule} → ${b.accountRule}`);
-  if (a.complaintGate !== b.complaintGate) d.push(`Complaint gate ${a.complaintGate ? 'on' : 'off'} → ${b.complaintGate ? 'on' : 'off'}`);
-  if (a.clawback !== b.clawback) d.push(`Clawback ${pct(a.clawback)} → ${pct(b.clawback)}`);
-  if (a.audit !== b.audit) d.push(`Audit ${auditLabel[a.audit]} → ${auditLabel[b.audit]}`);
-  if (a.ratchet !== b.ratchet) d.push(`Ratchet ${pct(a.ratchet)} → ${pct(b.ratchet)}`);
-  if (a.tournament !== b.tournament) d.push(`Tournament ${a.tournament ? 'on' : 'off'} → ${b.tournament ? 'on' : 'off'}`);
+  if (a.complaintGate !== b.complaintGate) d.push(`Complaint rule ${a.complaintGate ? 'on' : 'off'} → ${b.complaintGate ? 'on' : 'off'}`);
+  if (a.clawback !== b.clawback) d.push(`Take-back rule ${pct(a.clawback)} → ${pct(b.clawback)}`);
+  if (a.audit !== b.audit) d.push(`Audits ${auditLabel[a.audit]} → ${auditLabel[b.audit]}`);
+  if (a.ratchet !== b.ratchet) d.push(`Rising targets ${pct(a.ratchet)} → ${pct(b.ratchet)}`);
+  if (a.tournament !== b.tournament) d.push(`Top-performer prize ${a.tournament ? 'on' : 'off'} → ${b.tournament ? 'on' : 'off'}`);
   return d;
 }
 

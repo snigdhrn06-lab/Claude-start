@@ -34,15 +34,15 @@ export function Inspection() {
       <section className="sheet" style={{ maxWidth: 720 }} aria-labelledby="fig-h">
         <h4 id="fig-h">The Board's figures</h4>
         <dl className="kv">
-          <dt>Conduct risk on the books</dt><dd>{lakh(insp.conductRiskStock)}</dd>
+          <dt>Regulator risk</dt><dd>{lakh(insp.conductRiskStock)}</dd>
           <dt><Fig tip={{ title: 'Base penalty', formula: `${K.inspectionRate} × conduct-risk stock`, inputs: { stock: insp.conductRiskStock } }}>Base penalty</Fig></dt><dd className="red">{lakh(insp.penalty, 2)}</dd>
           <dt><Fig tip={{ title: 'Surcharge', note: `Applies when the stock exceeds ₹${K.inspectionThreshold}L.` }}>Surcharge</Fig></dt><dd className="red">{lakh(insp.surcharge, 2)}</dd>
-          <dt>Zero-balance accounts found</dt><dd>{insp.ghostFound}</dd>
+          <dt>Ghost accounts found</dt><dd>{insp.ghostFound}</dd>
           <dt>Mis-sold premium found</dt><dd>{lakh(insp.misSoldFound, 0)}</dd>
           <dt>Your audit intensity at the time</dt><dd>{insp.auditIntensityUsed}</dd>
         </dl>
         <p className="small" style={{ marginTop: 12 }}>
-          Every sale that did not fit the client, and every empty account, added to this stock in the quarter it was made. The penalty is charged back to those quarters in the full-cycle ledger,
+          Every sale that did not fit the client, and every empty account, added to this stock in the quarter it was made. The penalty is charged back to those quarters in the real-profit ledger,
           which is why their value fell before the Board ever arrived. The Board's findings are now on file: you can attach them in interviews.
         </p>
       </section>

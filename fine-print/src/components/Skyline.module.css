@@ -1,0 +1,5 @@
+.sky { display: block; width: 100%; --sky-top: #0b1424; --sky-bottom: #1b2a40; --tower-a: #121a2a; --tower-b: #0e1522; --moon: #f6e7c4; }
+:global(:root[data-theme='light']) .sky { --sky-top: #f6dcae; --sky-bottom: #f9eedb; --tower-a: #e7d6bb; --tower-b: #dccaab; --moon: #fff7e2; }
+.light { fill: #ffcf6b; opacity: 0.85; animation: twinkle 9s ease-in-out infinite; }
+:global(:root[data-theme='light']) .light { fill: #fff6df; opacity: 0.9; }
+@keyframes twinkle { 0%, 100% { opacity: 0.85; } 45% { opacity: 0.85; } 50% { opacity: 0.25; } 55% { opacity: 0.85; } }

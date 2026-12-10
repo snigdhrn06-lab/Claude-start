@@ -1,0 +1,109 @@
+/* The Fine Print v2 · design tokens.
+   Layer 1: primitives (never used directly in components).
+   Layer 2: semantic tokens (dark default; light redefines only this layer).
+   Every colour is declared twice: hex fallback, then OKLCH (ignored where unsupported). */
+
+:root {
+  /* ---------- primitives ---------- */
+  --ink-950: #0b0d14; --ink-950: oklch(0.16 0.02 270);
+  --ink-900: #141824; --ink-900: oklch(0.21 0.025 268);
+  --ink-850: #1c2131; --ink-850: oklch(0.25 0.03 268);
+  --ink-800: #2a3044; --ink-800: oklch(0.32 0.035 268);
+  --ink-500: #a6a8bc; --ink-500: oklch(0.73 0.025 280);
+  --cream-50: #f5f1e8; --cream-50: oklch(0.96 0.013 85);
+  --paper-50: #fbf7ef; --paper-50: oklch(0.975 0.012 85);
+  --paper-100: #f3eee4; --paper-100: oklch(0.948 0.014 85);
+  --paper-200: #e3dccd; --paper-200: oklch(0.9 0.02 85);
+  --paper-600: #6b6558; --paper-600: oklch(0.5 0.02 85);
+  --paper-950: #16130e; --paper-950: oklch(0.19 0.01 80);
+
+  --marigold-500: #ffb21e; --marigold-500: oklch(0.82 0.17 75);
+  --marigold-700: #c98100; --marigold-700: oklch(0.66 0.15 70);
+  --mint-400: #2ee6a6; --mint-400: oklch(0.83 0.17 163);
+  --mint-700: #0e9f6e; --mint-700: oklch(0.62 0.14 162);
+  --coral-500: #ff5a4f; --coral-500: oklch(0.68 0.21 27);
+  --coral-700: #d93a2f; --coral-700: oklch(0.58 0.2 29);
+  --cobalt-400: #6f8bff; --cobalt-400: oklch(0.68 0.17 272);
+  --cobalt-700: #3a57e0; --cobalt-700: oklch(0.52 0.21 270);
+  --lilac-300: #c3a6ff; --lilac-300: oklch(0.79 0.12 295);
+  --lilac-700: #7c4ddb; --lilac-700: oklch(0.53 0.2 292);
+  --ghost-200: #d7e3ff; --ghost-200: oklch(0.91 0.04 265);
+  --ghost-500: #9aa8c7; --ghost-500: oklch(0.72 0.05 265);
+  --teal-shadow: #12324a; --teal-shadow: oklch(0.3 0.06 235);
+
+  /* RM signature colours */
+  --rm-ananya: #ff7a59; --rm-rohan: #4cc3ff; --rm-farah: #ff5fa2;
+  --rm-vikram: #b8c25a; --rm-meera: #e8c9a0; --rm-joseph: #b48a6e; --rm-rookie: #9fb4c7;
+
+  /* ---------- type ---------- */
+  --font-display: 'Bricolage Grotesque Variable', 'Clash Display', system-ui, sans-serif;
+  --font-ui: 'Onest Variable', 'Satoshi', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --font-voice: 'Instrument Serif', Georgia, serif;
+  --fs-72: 72px; --fs-48: 48px; --fs-36: 36px; --fs-28: 28px; --fs-22: 22px; --fs-18: 18px; --fs-16: 16px; --fs-14: 14px; --fs-12: 12px;
+  --lh-body: 1.5; --lh-head: 1.05;
+  --track-display: -0.02em;
+
+  /* ---------- space, radius, depth (8px grid) ---------- */
+  --s-1: 4px; --s0: 8px; --s1: 12px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 40px; --s6: 48px; --s8: 64px; --s10: 80px;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 22px; --r-pill: 999px;
+
+  /* ---------- motion ---------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-micro: 120ms; --t-small: 200ms; --t-medium: 360ms; --t-large: 600ms; --t-cine: 1100ms;
+
+  /* ---------- semantic: dark (default) ---------- */
+  color-scheme: dark;
+  --bg: var(--ink-950);
+  --surface-1: var(--ink-900);
+  --surface-2: var(--ink-850);
+  --line: var(--ink-800);
+  --text: var(--cream-50);
+  --text-muted: var(--ink-500);
+  --money: var(--marigold-500);
+  --real: var(--mint-400);
+  --leak: var(--coral-500);
+  --ai: var(--cobalt-400);
+  --xp: var(--lilac-300);
+  --ghost: color-mix(in oklch, var(--ghost-200) 80%, transparent);
+  --on-money: #1a1205;
+  --money-ink: var(--money); --real-ink: var(--real); --leak-ink: var(--leak);
+  --focus: var(--marigold-500);
+  --shadow-1: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 30px -12px rgba(0,0,0,0.6);
+  --shadow-2: 0 1px 0 rgba(255,255,255,0.06) inset, 0 24px 60px -20px rgba(0,0,0,0.75);
+  --grain-opacity: 0.05;
+  --stage-grade:
+    radial-gradient(120% 90% at 85% -10% in oklch, color-mix(in oklch, var(--marigold-500) 12%, transparent), transparent 60%),
+    radial-gradient(110% 100% at 0% 110% in oklch, color-mix(in oklch, var(--teal-shadow) 85%, transparent), transparent 65%);
+  --vignette: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.28) 100%);
+}
+
+/* ---------- semantic: light ---------- */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: var(--paper-50);
+  --surface-1: #ffffff;
+  --surface-2: var(--paper-100);
+  --line: var(--paper-200);
+  --text: var(--paper-950);
+  --text-muted: var(--paper-600);
+  --money: var(--marigold-700);
+  --real: var(--mint-700);
+  --leak: var(--coral-700);
+  --ai: var(--cobalt-700);
+  --xp: var(--lilac-700);
+  --ghost: var(--ghost-500);
+  --on-money: #16130e;
+  --money-ink: #8a5a00; --money-ink: oklch(0.5 0.11 70);
+  --real-ink: #08724f; --leak-ink: #b42a20;
+  --focus: var(--cobalt-700);
+  --shadow-1: 0 1px 2px rgba(22,19,14,0.06), 0 10px 24px -14px rgba(22,19,14,0.18);
+  --shadow-2: 0 2px 4px rgba(22,19,14,0.06), 0 24px 50px -24px rgba(22,19,14,0.25);
+  --grain-opacity: 0.03;
+  --stage-grade:
+    radial-gradient(120% 90% at 85% -10% in oklch, color-mix(in oklch, var(--marigold-500) 14%, transparent), transparent 60%),
+    radial-gradient(110% 100% at 0% 110% in oklch, color-mix(in oklch, var(--paper-200) 70%, transparent), transparent 65%);
+  --vignette: radial-gradient(ellipse at center, transparent 60%, rgba(60,40,10,0.08) 100%);
+}

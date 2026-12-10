@@ -1,0 +1,43 @@
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 var(--fs-16)/var(--lh-body) var(--font-ui);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+@media (max-width: 640px) { body { font-size: 15px; } }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 650; line-height: var(--lh-head); letter-spacing: var(--track-display); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(40px, 6vw, var(--fs-72)); }
+h2 { font-size: clamp(30px, 4vw, var(--fs-48)); }
+h3 { font-size: var(--fs-28); }
+h4 { font-size: var(--fs-22); }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+img, svg { display: block; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
+::selection { background: color-mix(in oklch, var(--money) 40%, transparent); }
+
+.num, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.voice { font-family: var(--font-voice); font-style: italic; }
+.muted { color: var(--text-muted); }
+.money { color: var(--money-ink); } .real { color: var(--real-ink); } .leak { color: var(--leak-ink); } .ai { color: var(--ai); } .xp { color: var(--xp); }
+.eyebrow { font: 600 var(--fs-12)/1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.stage { background: var(--stage-grade), var(--bg); }
+
+/* Tags for AI honesty */
+.tag { display: inline-flex; align-items: center; gap: 4px; font: 600 10px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 6px; border-radius: 6px; border: 1px solid currentColor; vertical-align: middle; }
+.tag-ai { color: var(--ai); }
+.tag-scripted { color: var(--text-muted); }
+
+/* View transitions */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--t-medium); animation-timing-function: var(--ease-in-out); }
+
+/* Reduced motion: system setting or the in-app switch */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+}
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }

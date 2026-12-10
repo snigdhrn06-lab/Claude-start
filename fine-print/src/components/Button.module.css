@@ -1,0 +1,14 @@
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer; font-weight: 600; letter-spacing: -0.005em;
+  border-radius: var(--r-md); transition: transform var(--t-micro) var(--ease-out), background var(--t-small) var(--ease-out), box-shadow var(--t-small) var(--ease-out), color var(--t-small); -webkit-tap-highlight-color: transparent; text-decoration: none; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.sm { min-height: 36px; padding: 0 12px; font-size: var(--fs-14); border-radius: var(--r-sm); }
+.md { min-height: 44px; padding: 0 18px; font-size: var(--fs-16); }
+.lg { min-height: 56px; padding: 0 28px; font-size: var(--fs-18); border-radius: var(--r-lg); }
+.primary { background: var(--money); color: var(--on-money); box-shadow: 0 8px 24px -10px color-mix(in oklch, var(--money) 70%, transparent), inset 0 1px 0 rgba(255,255,255,0.35); }
+.primary:hover:not(:disabled) { background: color-mix(in oklch, var(--money) 88%, white); }
+.secondary { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.secondary:hover:not(:disabled) { box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--text) 35%, transparent); }
+.text { background: transparent; color: var(--text-muted); padding-inline: 8px; }
+.text:hover:not(:disabled) { color: var(--text); }
+.danger { background: transparent; color: var(--leak-ink); box-shadow: inset 0 0 0 1.5px var(--leak); }

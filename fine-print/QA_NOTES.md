@@ -19,3 +19,29 @@
 - Mobile: the measured table needs a sideways scroll at 390 px; chart labels are small there.
 - Floor and results can both request chatter at once (harmless; last write wins).
 - Bundle is about 550 KB (180 KB gzipped) in one chunk.
+
+
+---
+
+# Redesign v2 QA
+
+## Phase A (shell, tokens, landing hero, home hub, settings)
+
+Screens: `node e2e/shots-v2.mjs` → `e2e/shots/v2/{dark,light}-{1440,1024,390}-*.png` (not committed; regenerate locally). The script fails on page errors, console errors or horizontal overflow.
+
+Found and fixed:
+- Landing CTAs were invisible under reduced motion: their fade-up had an 800 ms delay that reduced motion didn't zero. The delay is now zeroed too.
+- Landing footnote sat on top of lit windows → the skyline is shorter, the hero gets bottom padding, the scene is masked, and the note has a text shadow.
+- A tower clipped the moon into a crescent shape → towers under the moon are capped.
+- Home hero had an empty dark band above the skyline, and the copy sat on windows → the skyline fills the card under a bg scrim.
+- Rail wordmark was shrunk with `transform: scale` (blurry, wrong hit area) → rendered at 15 px.
+- Rail background stopped at 100vh on long pages → painted on the shell grid. On mobile that left a lighter 96 px strip → removed under 860 px.
+- "Chapter 1 · The desk" wrapped badly at 390 → the chapter number moved into the eyebrow.
+- Briefing still said premium / CSAT / true value / scorecard → renamed.
+
+Automated: tsc clean; vitest 66/66 (engine calibration + AI); `e2e/playthrough.mjs` passes against `/play/c/1` with no console errors.
+
+Open (owned by later phases):
+- The v1 screens inside `/play/c/1` keep their old layouts (Phase B).
+- No first-time-user timing yet: the tutorial is Phase B.
+- No Lighthouse run yet (Phase F); the shell JS is 102.6 KB gzip (budget 200).

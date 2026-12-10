@@ -57,3 +57,17 @@ Honest notes: a cliff alone never produces timing games here (baseline targets a
 | Theory-informed, full cycle by quarter | 10.1 | 10.2 | 8.0 | 12.0 | | |
 
 Other: status quo + strict account rule −81.7; zero variable pay 29.5 (Ananya, Farah, Meera resign after Q2); default plan −21.3. Random sweep of 2,000 plans: best 50.8 = 1.35× theory-informed (limit 1.5×).
+
+---
+
+# Redesign v2 decisions
+
+## Phase A: foundations
+
+- **Fonts.** The brief names Clash Display and Satoshi (Fontshare). Fontshare is blocked from the build environment and neither font is on npm, so the build uses open-licence substitutes with the same jobs: **Bricolage Grotesque** (display), **Onest** (UI), **Geist Mono** (numbers, tabular) and **Instrument Serif Italic** (voice). They all go through `--font-display` / `--font-ui` / `--font-mono` / `--font-voice`, so switching to Clash and Satoshi later means changing one file plus the imports in `main.tsx`. The OFL licences are in `licenses/`.
+- **Styling.** Custom-property tokens (`src/styles/tokens.css`: hex first, then OKLCH where supported) plus CSS modules per component. No Tailwind, because the repo root's Tailwind PostCSS config broke local runs once already and Vite's PostCSS is now isolated.
+- **Light-mode text colours.** Marigold, mint and coral fail AA as text on paper, so light mode adds `--money-ink`, `--real-ink` and `--leak-ink` (darker shades) for text and keeps the bright hues for fills.
+- **Interim game.** Phase A doesn't rewrite the game screens. It moves v1 into `/play/c/1` as `LegacyGame`, scoped under `.legacy` and re-skinned through token aliases, with the new StepRail on top. Phase B replaces these screens one at a time, so the game stays playable at every commit.
+- **Plain-language copy.** The UI reads its labels from `src/content/terms.ts`. The engine keeps its technical `METRIC_LABEL` for tests and exports; no UI screen uses it now.
+- **Reduced motion.** Duration and delay are both zeroed (`animation-delay: 0`). Zeroing only the duration had left staggered landing elements invisible for up to 800 ms.
+- **Routing.** React Router data router; `vercel.json` rewrites non-API paths to `index.html`. Routes from later phases render an honest "arrives in Phase X" page, never a fake one.

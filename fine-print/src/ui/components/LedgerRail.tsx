@@ -36,31 +36,31 @@ export function LedgerRail() {
         </div>
         {shown === 0 ? (
           <dl className="kv">
-            <dt>Premium</dt><dd>{lakh(b.premium)}</dd>
+            <dt>Sales</dt><dd>{lakh(b.premium)}</dd>
             <dt>Accounts opened</dt><dd>{Math.round(b.measuredAccounts)}</dd>
-            <dt>Average CSAT</dt><dd>{num(b.csat, 0)}</dd>
+            <dt>Happy customers</dt><dd>{num(b.csat, 0)}</dd>
             <dt>Bonuses paid</dt><dd>{lakh(b.bonusTotal)}</dd>
-            <dt><Fig tip={{ title: 'Value recognised in Q0', note: 'Margin on suitable premium + account value + book protected − pay.' }}>Value recognised</Fig></dt><dd>{lakh(b.trueValue)}</dd>
-            <dt><Fig tip={{ title: 'Full-cycle value', note: 'Includes the later lapses, remediation and conduct-risk charges caused by this quarter’s sales.' }}>Full-cycle value</Fig></dt><dd>{lakh(fc[0] ?? 0)}</dd>
+            <dt><Fig tip={{ title: 'Booked this quarter in Q0', note: 'Margin on suitable premium + account value + book protected − pay.' }}>Booked this quarter</Fig></dt><dd>{lakh(b.trueValue)}</dd>
+            <dt><Fig tip={{ title: 'Real profit', note: 'Includes the later lapses, remediation and conduct-risk charges caused by this quarter’s sales.' }}>Real profit</Fig></dt><dd>{lakh(fc[0] ?? 0)}</dd>
           </dl>
         ) : r ? (
           <dl className="kv">
-            <dt>Premium</dt><dd>{lakh(r.desk.premium)}</dd>
+            <dt>Sales</dt><dd>{lakh(r.desk.premium)}</dd>
             <dt>Accounts counted</dt><dd>{Math.round(r.desk.measuredAccounts)}</dd>
-            <dt>…of which zero-balance</dt><dd className={r.desk.ghostAccounts > 0 ? 'red' : ''}>{Math.round(r.desk.ghostAccounts)}</dd>
-            <dt>Unsuitable premium</dt><dd className={r.desk.unsuitable > 3 ? 'red' : ''}>{lakh(r.desk.unsuitable)}</dd>
+            <dt>…of which ghost</dt><dd className={r.desk.ghostAccounts > 0 ? 'red' : ''}>{Math.round(r.desk.ghostAccounts)}</dd>
+            <dt>Mis-sold policies</dt><dd className={r.desk.unsuitable > 3 ? 'red' : ''}>{lakh(r.desk.unsuitable)}</dd>
             <dt>Bonuses paid</dt><dd>{lakh(r.desk.bonusTotal)}</dd>
-            <dt>Value recognised</dt><dd>{lakh(r.desk.trueValue)}</dd>
+            <dt>Booked this quarter</dt><dd>{lakh(r.desk.trueValue)}</dd>
             <dt>Still to land</dt><dd className="pending-text">{lakh(pendingTotal)}</dd>
-            <dt><Fig tip={{ title: 'Full-cycle value of this quarter', note: 'Everything this quarter’s work will eventually be worth, including charges that land later.' }}>Full-cycle value</Fig></dt>
+            <dt><Fig tip={{ title: 'Real profit of this quarter', note: 'Everything this quarter’s work will eventually be worth, including charges that land later.' }}>Real profit</Fig></dt>
             <dd className={(fc[shown] ?? 0) < 0 ? 'red' : 'green'}>{lakh(fc[shown] ?? 0)}</dd>
           </dl>
         ) : null}
       </section>
 
       <section aria-labelledby="rail-risk">
-        <h4 id="rail-risk">Conduct risk on the books</h4>
-        <Fig as="div" tip={{ title: 'Conduct-risk stock', formula: 'M = 0.8·M(prev) + unsuitable + 0.3·ghost accounts', note: `The Board inspects after Q3. Penalty 45% of the stock, plus ₹${K.inspectionSurcharge}L if it exceeds ₹${K.inspectionThreshold}L.` }}>
+        <h4 id="rail-risk">Regulator risk</h4>
+        <Fig as="div" tip={{ title: 'Regulator risk', formula: 'M = 0.8·M(prev) + unsuitable + 0.3·ghost accounts', note: `The Board inspects after Q3. Penalty 45% of the stock, plus ₹${K.inspectionSurcharge}L if it exceeds ₹${K.inspectionThreshold}L.` }}>
           <div className="gauge" role="meter" aria-valuemin={0} aria-valuemax={80} aria-valuenow={Math.round(riskShown)} aria-valuetext={`₹${riskShown.toFixed(1)} lakh of conduct risk; inspection threshold ₹${K.inspectionThreshold} lakh`}>
             <span style={{ width: `${Math.min(100, (riskShown / 80) * 100)}%` }} />
             <i className="mark" style={{ left: `${(K.inspectionThreshold / 80) * 100}%` }} aria-hidden="true" />

@@ -59,7 +59,7 @@ export function Report() {
         <h3>Quarter by quarter</h3>
         <div className="table-scroll">
           <table className="ledger">
-            <thead><tr><th scope="col">Quarter</th><th scope="col">Scorecard</th><th scope="col">Premium</th><th scope="col">Bonuses</th><th scope="col">Recognised</th><th scope="col">Full cycle</th><th scope="col">Predictions</th></tr></thead>
+            <thead><tr><th scope="col">Quarter</th><th scope="col">Scorecard</th><th scope="col">Sales</th><th scope="col">Bonuses</th><th scope="col">Recognised</th><th scope="col">Full cycle</th><th scope="col">Predictions</th></tr></thead>
             <tbody>
               {g.results.map((r, i) => (
                 <tr key={r.quarter}>

@@ -1,4 +1,5 @@
-import { METRIC_LABEL, type Metric } from '../../engine';
+import { type Metric } from '../../engine';
+import { metricLabel } from '../../content/terms';
 import type { Prediction } from '../../state/store';
 import { firstName } from '../format';
 
@@ -24,7 +25,7 @@ export function PredictionSlip({ pred, onChange, rms, metrics, quarter }: Props)
       <fieldset>
         <legend>3. Which measure will be gamed?</legend>
         <div className="chip-row">
-          {metrics.map((m) => <button key={m} type="button" className="chip" aria-pressed={pred.gamed === m} onClick={() => onChange({ gamed: m })}>{METRIC_LABEL[m]}</button>)}
+          {metrics.map((m) => <button key={m} type="button" className="chip" aria-pressed={pred.gamed === m} onClick={() => onChange({ gamed: m })}>{metricLabel(m)}</button>)}
           <button type="button" className="chip" aria-pressed={pred.gamed === 'none'} onClick={() => onChange({ gamed: 'none' })}>None</button>
         </div>
       </fieldset>

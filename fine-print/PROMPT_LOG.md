@@ -12,3 +12,10 @@
 4. **AI layer**: server handler with a fixed task whitelist, size cap, rate limit and key kept server-side; client with zod schema, number guard, disclosure guard, word caps, quote check, one retry, then labelled scripted fallback.
 5. **UI**: auditor's-ledger design; screens built in flow order. The first E2E run passed; visual QA then found and fixed slider focus, jumping weights, chart scale, demo chatter and mobile tables (see QA_NOTES.md).
 6. **Deploy prep**: found extensionless relative imports in the serverless function, which break under ESM on Vercel → added `.js` extensions.
+
+
+---
+
+## Redesign v2, Phase A
+
+Prompt: "Claude Code redesign prompt v2: The Fine Print, rebuilt as a real product" (phases A–F). Phase A: audit (`REDESIGN_AUDIT.md`), plan (`REDESIGN_PLAN.md`), tokens, fonts, icon set, app shell (rail, top bar, bottom tabs, ⌘K palette), StepRail, PrimaryDock, settings, home hub and landing hero; v1 moved under `/play/c/1`. No AI prompt templates changed in this phase.

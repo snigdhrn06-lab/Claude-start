@@ -87,7 +87,7 @@ export function Sandbox() {
         <section className="sheet" aria-labelledby="sbc-h">
           <h4 id="sbc-h">#{current!.id}: {current!.label} · {lakh(currentGame.results.at(-1)!.cumulativeTrueValue)}</h4>
           <MeasuredVsTrue game={currentGame} compare={st.plans.length ? { label: 'your run', game: st.game } : undefined} />
-          <p className="tiny muted">Q{current!.branch + 1} full-cycle: {lakh(fullCycle(currentGame)[current!.branch + 1] ?? 0)}.</p>
+          <p className="tiny muted">Q{current!.branch + 1} real-profit: {lakh(fullCycle(currentGame)[current!.branch + 1] ?? 0)}.</p>
         </section>
       )}
     </div>

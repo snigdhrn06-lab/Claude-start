@@ -1,20 +1,21 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useStore, workingQuarter, type Screen } from './state/store';
-import { checkHealth, setUserKey } from './ai/client';
-import { PatternDefs } from './ui/components/Patterns';
-import { LedgerRail } from './ui/components/LedgerRail';
-import { EASE_OUT, usePrefersReducedMotion } from './ui/motion';
-import { Intro } from './ui/screens/Intro';
-import { Briefing } from './ui/screens/Briefing';
-import { PlanDesk } from './ui/screens/PlanDesk';
-import { Floor } from './ui/screens/Floor';
-import { Results } from './ui/screens/Results';
-import { Investigate } from './ui/screens/Investigate';
-import { Inspection } from './ui/screens/Inspection';
-import { PostMortem } from './ui/screens/PostMortem';
-import { Report } from './ui/screens/Report';
-import { Sandbox } from './ui/screens/Sandbox';
+import { AnimatePresence, motion } from 'motion/react';
+import { useStore, type Screen } from '../../state/store';
+import { checkHealth, setUserKey } from '../../ai/client';
+import { PatternDefs } from '../../ui/components/Patterns';
+import { LedgerRail } from '../../ui/components/LedgerRail';
+import { EASE_OUT, usePrefersReducedMotion } from '../../ui/motion';
+import { StepRail, type Step } from '../../components/StepRail';
+import { Intro } from '../../ui/screens/Intro';
+import { Briefing } from '../../ui/screens/Briefing';
+import { PlanDesk } from '../../ui/screens/PlanDesk';
+import { Floor } from '../../ui/screens/Floor';
+import { Results } from '../../ui/screens/Results';
+import { Investigate } from '../../ui/screens/Investigate';
+import { Inspection } from '../../ui/screens/Inspection';
+import { PostMortem } from '../../ui/screens/PostMortem';
+import { Report } from '../../ui/screens/Report';
+import { Sandbox } from '../../ui/screens/Sandbox';
 
 class ScreenBoundary extends Component<{ children: ReactNode; screen: string }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -40,23 +41,6 @@ const SCREENS: Record<Screen, () => ReactNode> = {
   intro: () => <Intro />, briefing: () => <Briefing />, plan: () => <PlanDesk />, floor: () => <Floor />, results: () => <Results />,
   investigate: () => <Investigate />, inspection: () => <Inspection />, postmortem: () => <PostMortem />, report: () => <Report />, sandbox: () => <Sandbox />,
 };
-
-function QuarterTrack() {
-  const plans = useStore((s) => s.plans.length);
-  const screen = useStore((s) => s.screen);
-  const wq = workingQuarter({ plans: new Array(plans) });
-  const post = ['postmortem', 'report', 'sandbox'].includes(screen);
-  return (
-    <ol className="qtrack" aria-label="Progress through the year">
-      {[1, 2, 3, 4].map((q) => {
-        const done = q <= plans;
-        const cur = !post && (q === wq && ['plan', 'floor'].includes(screen) || (q === plans && ['results', 'investigate', 'inspection'].includes(screen)));
-        return <li key={q} className={`${done ? 'done' : ''} ${cur ? 'current' : ''}`} aria-current={cur ? 'step' : undefined}>Q{q}</li>;
-      })}
-      <li className={post ? 'current' : ''}>Review</li>
-    </ol>
-  );
-}
 
 function AIModal({ onClose }: { onClose: () => void }) {
   const ai = useStore((s) => s.ai);
@@ -97,12 +81,18 @@ function AIModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function App() {
+const STEP_OF: Partial<Record<Screen, Step>> = { plan: 'Plan', floor: 'Run', results: 'Reveal', investigate: 'Dig in', inspection: 'Dig in' };
+
+/** Chapter 1 running on the v1 screens, re-skinned. Replaced step by step in Phase B. */
+export function LegacyGame() {
   const screen = useStore((s) => s.screen);
+  const predicting = useStore((s) => s.predicting);
+  const plans = useStore((s) => s.plans.length);
   const ai = useStore((s) => s.ai);
   const notice = useStore((s) => s.notice);
   const setNotice = useStore((s) => s.setNotice);
   const setAI = useStore((s) => s.setAI);
+  const goTo = useStore((s) => s.goTo);
   const [aiOpen, setAiOpen] = useState(false);
   const reduced = usePrefersReducedMotion();
 
@@ -111,46 +101,47 @@ export function App() {
     checkHealth().then((ok) => { if (live) setAI({ checked: true, available: ok }); });
     return () => { live = false; };
   }, [setAI]);
+  // The v1 intro is replaced by the home hub: entering the chapter resumes or starts the run.
+  useEffect(() => {
+    if (screen !== 'intro') return;
+    const st = useStore.getState();
+    if (st.plans.length === 0 && !st.startedAt) st.startNew(st.seed);
+    else if (st.plans.length === 0) goTo('briefing');
+    else if (st.plans.length >= 4) goTo(st.postmortem.step >= 4 ? 'report' : 'postmortem');
+    else goTo(st.floorDone[st.plans.length] ? 'results' : 'floor', st.plans.length);
+  }, [screen, goTo]);
 
-  useEffect(() => { window.scrollTo({ top: 0 }); document.getElementById('main')?.focus({ preventScroll: true }); }, [screen]);
-
+  let step = STEP_OF[screen];
+  if (screen === 'plan' && predicting) step = 'Predict';
+  const quarter = screen === 'plan' ? Math.min(4, plans + 1) : Math.max(1, plans);
+  const order: Step[] = ['Plan', 'Predict', 'Run', 'Reveal', 'Dig in'];
+  const done = step ? order.slice(0, order.indexOf(step)) : [];
   const withRail = !['intro', 'briefing', 'report'].includes(screen);
   return (
-    <div className="app">
-      <a href="#main" className="skip-link">Skip to content</a>
+    <div className="legacy">
       <PatternDefs />
-      {screen !== 'intro' && (
-        <header className="masthead">
-          <p className="wordmark">The Fine Print<small>Kaveri Bank · Bengaluru wealth desk</small></p>
-          <div className="masthead-right">
-            <QuarterTrack />
-            <button className={`ai-chip ${ai.available ? 'on' : 'off'}`} onClick={() => setAiOpen(true)} aria-label={ai.available ? 'AI voices on. Open AI settings' : 'Scripted mode. Open AI settings'}>
-              {ai.available ? 'AI ON' : ai.checked ? 'SCRIPTED' : 'CHECKING'}
-            </button>
-          </div>
-        </header>
-      )}
-      {ai.checked && !ai.available && screen !== 'intro' && (
-        <div className="banner offline" role="status">
-          <span>AI is offline. RM voices, the Board memo and coaching use scripted text, marked <span className="label-chip scripted">Scripted</span>. The simulation is unaffected.</span>
+      {step && <div style={{ marginBottom: 16 }}><StepRail quarter={quarter} of={4} current={step} done={done} /></div>}
+      {ai.checked && !ai.available && (
+        <div className="banner offline" role="status" style={{ borderRadius: 14, marginBottom: 16 }}>
+          <span>AI is offline. RM voices use scripted lines, marked <span className="label-chip scripted">Scripted</span>. The game is unaffected.</span>
           <button className="btn small ghost" onClick={() => setAiOpen(true)}>Use my own key</button>
         </div>
       )}
       {notice && (
-        <div className="banner notice" role="status">
+        <div className="banner notice" role="status" style={{ borderRadius: 14, marginBottom: 16 }}>
           <span>{notice}</span>
           <button className="btn small ghost" onClick={() => setNotice(null)}>Dismiss</button>
         </div>
       )}
       <div className={`layout ${withRail ? '' : 'full'}`}>
-        <main id="main" tabIndex={-1} className={screen === 'intro' ? '' : 'main'} style={{ outline: 'none' }}>
+        <div className="main" style={{ padding: withRail ? '0 32px 0 0' : 0 }}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={screen} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0 }} transition={{ duration: 0.22, ease: EASE_OUT }}>
               <ScreenBoundary screen={screen}>{SCREENS[screen]()}</ScreenBoundary>
             </motion.div>
           </AnimatePresence>
-        </main>
-        {withRail && <aside className="rail" aria-label="Desk ledger"><LedgerRail /></aside>}
+        </div>
+        {withRail && <aside className="rail" aria-label="Desk ledger" style={{ borderRadius: 18 }}><LedgerRail /></aside>}
       </div>
       {aiOpen && <AIModal onClose={() => setAiOpen(false)} />}
     </div>

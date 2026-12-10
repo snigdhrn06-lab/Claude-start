@@ -11,12 +11,12 @@ import { firstName, lakh, num } from '../format';
 
 const LIMIT = 3;
 const EVIDENCE_LABEL: Record<string, string> = {
-  'audit_findings.ghost_accounts_found': 'Audit: zero-balance accounts found',
+  'audit_findings.ghost_accounts_found': 'Audit: ghost accounts found',
   'audit_findings.mis_sold_premium_found': 'Audit: mis-sold premium found (₹L)',
-  'inspection_findings.ghost_accounts_found': 'Board inspection: zero-balance accounts',
+  'inspection_findings.ghost_accounts_found': 'Board inspection: ghost accounts',
   'inspection_findings.mis_sold_premium_found': 'Board inspection: mis-sold premium (₹L)',
-  'ledger.zero_balance_accounts': 'Ledger: zero-balance accounts',
-  'ledger.unsuitable_premium': 'Ledger: unsuitable premium (₹L)',
+  'ledger.zero_balance_accounts': 'Ledger: ghost accounts',
+  'ledger.unsuitable_premium': 'Ledger: mis-sold policies (₹L)',
 };
 
 export function Investigate() {
@@ -73,7 +73,7 @@ export function Investigate() {
           <section className="sheet" aria-labelledby="rm-h">
             <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 12 }}>
               <Monogram name={rm.name} size={48} struck={rm.resigned} />
-              <div><h3 id="rm-h" style={{ margin: 0 }}>{rm.name}</h3><div className="tiny muted">Bonus {lakh(rm.bonus, 2)} · worth to the bank {lakh(rm.trueValueOrigin, 2)} (full cycle)</div></div>
+              <div><h3 id="rm-h" style={{ margin: 0 }}>{rm.name}</h3><div className="tiny muted">Bonus {lakh(rm.bonus, 2)} · worth to the bank {lakh(rm.trueValueOrigin, 2)} (all costs in)</div></div>
             </div>
             <h4>How {firstName(rm.name)} spent the quarter</h4>
             <AllocationBar a={rm.allocation} height={22} label={`${firstName(rm.name)} Q${q}`} />

@@ -7,7 +7,7 @@ import { MeasuredVsTrue } from '../components/MeasuredVsTrue';
 import { Stamp } from '../components/Stamp';
 import { fullCycle, lowestValueRm, planSentences, topBonus } from '../derive';
 import { firstName, lakh, pct } from '../format';
-import { METRIC_LABEL } from '../../engine';
+import { metricLabel } from '../../content/terms';
 
 /** Which plan sentences the quarter's gaming implicates (for the highlighter). */
 function implicated(plan: Plan, r: QuarterResult): number[] {
@@ -61,8 +61,8 @@ export function Results() {
       <div className="verdict">
         <div><div className="lbl">Scorecard average</div><div className="big blue">{pct(meanScore)}</div><div className="tiny muted">of target</div></div>
         <div><div className="lbl">Bonuses paid</div><div className="big">{lakh(r.desk.bonusTotal)}</div></div>
-        <div><div className="lbl">Recognised this quarter</div><div className="big">{lakh(r.desk.trueValue)}</div></div>
-        <div><div className="lbl">Full-cycle value</div><div className={`big ${cur < 0 ? 'red' : 'green'}`}>{lakh(cur)}</div><div className="tiny muted">{cur >= prev ? '▲' : '▼'} vs {lakh(prev)} in Q{q - 1}</div></div>
+        <div><div className="lbl">Booked this quarter</div><div className="big">{lakh(r.desk.trueValue)}</div></div>
+        <div><div className="lbl">Real profit</div><div className={`big ${cur < 0 ? 'red' : 'green'}`}>{lakh(cur)}</div><div className="tiny muted">{cur >= prev ? '▲' : '▼'} vs {lakh(prev)} in Q{q - 1}</div></div>
       </div>
 
       {resignations.map((e) => e.type === 'resignation' && (
@@ -83,15 +83,15 @@ export function Results() {
           {score && pred ? (
             <ul className="preds">
               <li><span className={`tick ${score.topBonus ? 'green' : 'red'}`} aria-label={score.topBonus ? 'correct' : 'wrong'}>{score.topBonus ? '✓' : '✗'}</span><span>Biggest bonus: you said <strong>{firstName(st.game.rms.find((x) => x.persona.id === pred.topBonus)?.persona.name ?? r.rms.find((x) => x.rmId === pred.topBonus)?.name ?? '–')}</strong>; it was {tops.map((id) => firstName(r.rms.find((x) => x.rmId === id)!.name)).join(' and ') || 'nobody'}.</span></li>
-              <li><span className={`tick ${score.trueDir ? 'green' : 'red'}`} aria-label={score.trueDir ? 'correct' : 'wrong'}>{score.trueDir ? '✓' : '✗'}</span><span>True value: you said <strong>{pred.trueDir}</strong>; it was {cur >= prev ? 'higher' : 'lower'} ({lakh(prev)} → {lakh(cur)}, full cycle).</span></li>
-              <li><span className={`tick ${score.gamed ? 'green' : 'red'}`} aria-label={score.gamed ? 'correct' : 'wrong'}>{score.gamed ? '✓' : '✗'}</span><span>Gamed: you said <strong>{pred.gamed === 'none' ? 'none' : METRIC_LABEL[pred.gamed!]}</strong>; {r.gamingFlags.length ? [...new Set(r.gamingFlags.map((f) => METRIC_LABEL[f.metric]))].join(' and ') : 'nothing was flagged'}.</span></li>
+              <li><span className={`tick ${score.trueDir ? 'green' : 'red'}`} aria-label={score.trueDir ? 'correct' : 'wrong'}>{score.trueDir ? '✓' : '✗'}</span><span>True value: you said <strong>{pred.trueDir}</strong>; it was {cur >= prev ? 'higher' : 'lower'} ({lakh(prev)} → {lakh(cur)}, all costs in).</span></li>
+              <li><span className={`tick ${score.gamed ? 'green' : 'red'}`} aria-label={score.gamed ? 'correct' : 'wrong'}>{score.gamed ? '✓' : '✗'}</span><span>Gamed: you said <strong>{pred.gamed === 'none' ? 'none' : metricLabel(pred.gamed!)}</strong>; {r.gamingFlags.length ? [...new Set(r.gamingFlags.map((f) => metricLabel(f.metric)))].join(' and ') : 'nothing was flagged'}.</span></li>
             </ul>
           ) : <p className="small muted">No prediction recorded.</p>}
           {score && <p className="small" style={{ marginTop: 8 }}><strong>{score.correct} of 3</strong> correct.</p>}
 
           <h4 style={{ marginTop: 'var(--s3)' }}>What the auditors flagged</h4>
           {r.gamingFlags.length ? (
-            <ul className="flags">{r.gamingFlags.map((f) => <li key={f.id}><strong>{METRIC_LABEL[f.metric]}:</strong> {f.detail}.</li>)}</ul>
+            <ul className="flags">{r.gamingFlags.map((f) => <li key={f.id}><strong>{metricLabel(f.metric)}:</strong> {f.detail}.</li>)}</ul>
           ) : <p className="small muted">No gaming flagged this quarter.</p>}
         </section>
 

@@ -1,5 +1,6 @@
 import { useId } from 'react';
-import { CLAUSE_OPENS, METRIC_LABEL, normaliseWeights, sanitisePlan, type Metric, type Plan } from '../../engine';
+import { metricLabel } from '../../content/terms';
+import { CLAUSE_OPENS, normaliseWeights, sanitisePlan, type Metric, type Plan } from '../../engine';
 import { auditLabel, capLabel, lakh, pct } from '../format';
 import { planCosts } from '../derive';
 
@@ -35,8 +36,8 @@ export function WeightBar({ plan }: { plan: Plan }) {
   const live = WEIGHT_METRICS.filter(({ m }) => w[m] > 0);
   if (!live.length) return <div className="weightbar" aria-label="No weights: no variable pay"><span style={{ flexGrow: 1, background: 'var(--paper-2)', color: 'var(--ink-2)' }}>no measures</span></div>;
   return (
-    <div className="weightbar" role="img" aria-label={`Score weights: ${live.map(({ m }) => `${METRIC_LABEL[m]} ${pct(w[m])}`).join(', ')}`}>
-      {live.map(({ m }) => <span key={m} className={`w-${m}`} style={{ flexGrow: w[m] }}>{w[m] >= 0.12 ? `${METRIC_LABEL[m]} ${pct(w[m])}` : pct(w[m])}</span>)}
+    <div className="weightbar" role="img" aria-label={`Score weights: ${live.map(({ m }) => `${metricLabel(m)} ${pct(w[m])}`).join(', ')}`}>
+      {live.map(({ m }) => <span key={m} className={`w-${m}`} style={{ flexGrow: w[m] }}>{w[m] >= 0.12 ? `${metricLabel(m)} ${pct(w[m])}` : pct(w[m])}</span>)}
     </div>
   );
 }
@@ -86,10 +87,10 @@ export function PlanDocument({ plan, onChange, quarter, prev, allOpen, idPrefix 
 
   return (
     <div className="plan-doc">
-      <Clause ctx={ctx} n={1} k="variableShare" title="Variable share" help="How much of each RM's ₹3.0L quarterly target pay depends on the score. The rest is fixed salary."
+      <Clause ctx={ctx} n={1} k="variableShare" title="Bonus share of pay" help="How much of each RM's ₹3.0L quarterly target pay depends on the score. The rest is fixed salary."
         proj={<>Fixed pay {lakh(costs.fixed)} · bonus pool at 100% of target {lakh(costs.atTarget)} · at the cap {lakh(costs.atCap)}</>}>
         <div className="slider-row">
-          <label htmlFor={`${uid}-v`}>Variable</label>
+          <label htmlFor={`${uid}-v`}>Bonus share</label>
           <input id={`${uid}-v`} type="range" min={0} max={60} step={5} value={Math.round(plan.variableShare * 100)}
             aria-valuetext={`${Math.round(plan.variableShare * 100)} percent variable`}
             onChange={(e) => set({ variableShare: Number(e.target.value) / 100 })} />
@@ -103,9 +104,9 @@ export function PlanDocument({ plan, onChange, quarter, prev, allOpen, idPrefix 
           const ok = allOpen || quarter >= opens;
           return (
             <div className="slider-row" key={m} title={help}>
-              <label htmlFor={`${uid}-w-${m}`}>{METRIC_LABEL[m]}{!ok && <span className="tiny pending-text"> (Q{opens})</span>}</label>
+              <label htmlFor={`${uid}-w-${m}`}>{metricLabel(m)}{!ok && <span className="tiny pending-text"> (Q{opens})</span>}</label>
               <input id={`${uid}-w-${m}`} type="range" min={0} max={100} step={5} value={Math.min(100, points()[m])} disabled={!ok}
-                aria-valuetext={`${METRIC_LABEL[m]}: ${points()[m]} points, ${Math.round(w[m] * 100)} percent of the score`}
+                aria-valuetext={`${metricLabel(m)}: ${points()[m]} points, ${Math.round(w[m] * 100)} percent of the score`}
                 onChange={(e) => setW(m, Number(e.target.value))} />
               <output>{pct(w[m])}</output>
             </div>
@@ -113,7 +114,7 @@ export function PlanDocument({ plan, onChange, quarter, prev, allOpen, idPrefix 
         })}
       </Clause>
 
-      <Clause ctx={ctx} n={3} k="curve" title="Payout curve" help="How the score turns into pay.">
+      <Clause ctx={ctx} n={3} k="curve" title="How the bonus pays out" help="How the score turns into pay.">
         <Seg label="Payout curve" value={plan.curve} onChange={(v) => set({ curve: v })}
           options={[{ v: 'linear', label: 'Linear' }, { v: 'cliff', label: 'Cliff at 90%' }, { v: 'accelerator', label: 'Accelerator' }]} />
       </Clause>
@@ -128,26 +129,26 @@ export function PlanDocument({ plan, onChange, quarter, prev, allOpen, idPrefix 
         <Seg label="Account rule" value={plan.accountRule} onChange={(v) => set({ accountRule: v })} options={[{ v: 'off', label: 'Any account counts' }, { v: 'strict', label: 'Funded only' }]} />
       </Clause>
 
-      <Clause ctx={ctx} n={6} k="complaintGate" title="Complaint gate" help="If an RM's complaints exceed 3% of their new policies, half their bonus is withheld.">
-        <label className="toggle"><input type="checkbox" checked={plan.complaintGate} onChange={(e) => set({ complaintGate: e.target.checked })} /> Gate bonuses on complaints</label>
+      <Clause ctx={ctx} n={6} k="complaintGate" title="Complaint rule" help="If an RM's complaints exceed 3% of their new policies, half their bonus is withheld.">
+        <label className="toggle"><input type="checkbox" checked={plan.complaintGate} onChange={(e) => set({ complaintGate: e.target.checked })} /> Halve the bonus for too many complaints</label>
       </Clause>
 
-      <Clause ctx={ctx} n={7} k="clawback" title="Clawback" help="Bonus earned on policies that later lapse is recovered two quarters on. RMs discount money taken back later."
+      <Clause ctx={ctx} n={7} k="clawback" title="Take-back rule" help="Bonus earned on policies that later lapse is recovered two quarters on. RMs discount money taken back later."
         proj={<>Recovered from RMs; no running cost to the bank.</>}>
         <Seg label="Clawback" value={plan.clawback} onChange={(v) => set({ clawback: v })} options={[{ v: 0, label: 'None' }, { v: 0.5, label: '50%' }, { v: 1, label: '100%' }]} />
       </Clause>
 
-      <Clause ctx={ctx} n={8} k="audit" title="File audit" help="Compliance samples files each quarter. Bonus on ghost accounts and mis-sold premium it finds is forfeited."
+      <Clause ctx={ctx} n={8} k="audit" title="Audits" help="Compliance samples files each quarter. Bonus on ghost accounts and mis-sold premium it finds is forfeited."
         proj={<>Audit cost {lakh(costs.audit)} a quarter{plan.audit > 0 ? ` (${auditLabel[plan.audit]})` : ''}</>}>
         <Seg label="Audit intensity" value={plan.audit} onChange={(v) => set({ audit: v })}
           options={[{ v: 0, label: 'None' }, { v: 0.25, label: 'Light' }, { v: 0.5, label: 'Standard' }, { v: 1, label: 'Forensic' }]} />
       </Clause>
 
-      <Clause ctx={ctx} n={9} k="ratchet" title="Target ratchet" help="Beating a target raises next quarter's premium and accounts targets by this share of the excess.">
+      <Clause ctx={ctx} n={9} k="ratchet" title="Rising targets" help="Beating a target raises next quarter's premium and accounts targets by this share of the excess.">
         <Seg label="Ratchet" value={plan.ratchet} onChange={(v) => set({ ratchet: v })} options={[{ v: 0, label: 'None' }, { v: 0.5, label: '50%' }, { v: 1, label: '100%' }]} />
       </Clause>
 
-      <Clause ctx={ctx} n={10} k="tournament" title="Tournament" help="The highest score each quarter wins an extra ₹0.5L."
+      <Clause ctx={ctx} n={10} k="tournament" title="Top-performer prize" help="The highest score each quarter wins an extra ₹0.5L."
         proj={<>Prize cost {lakh(costs.prize)} a quarter</>}>
         <label className="toggle"><input type="checkbox" checked={plan.tournament} onChange={(e) => set({ tournament: e.target.checked })} /> Award a prize to the top scorer</label>
       </Clause>

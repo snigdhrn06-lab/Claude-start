@@ -1,4 +1,5 @@
-import { ACTION_INFO, type Allocation } from '../../engine';
+import type { Allocation } from '../../engine';
+import { ACTIVITY as ACTION_INFO } from '../../content/terms';
 import { ACT_ORDER, fillFor } from './Patterns';
 
 export function allocText(a: Allocation): string {

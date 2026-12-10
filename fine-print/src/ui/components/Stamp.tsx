@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { EASE_OUT, usePrefersReducedMotion } from '../motion';
 
 export function Stamp({ children, red = false, delay = 0 }: { children: React.ReactNode; red?: boolean; delay?: number }) {

@@ -1,0 +1,4 @@
+.mark { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; color: var(--text); display: inline-block; }
+.i { position: relative; display: inline-block; }
+.coin { position: absolute; left: 50%; top: 0.02em; width: 0.26em; height: 0.26em; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe08a, var(--marigold-500) 55%, #c98100); box-shadow: 0 0 0.3em color-mix(in oklch, var(--marigold-500) 45%, transparent); }

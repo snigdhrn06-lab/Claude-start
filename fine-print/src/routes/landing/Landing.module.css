@@ -1,0 +1,19 @@
+.page { min-height: 100dvh; display: flex; flex-direction: column; }
+.nav { display: flex; align-items: center; justify-content: space-between; padding: var(--s3) var(--s5); position: relative; z-index: 2; }
+.links { display: flex; align-items: center; gap: var(--s3); font-weight: 600; }
+.links a { text-decoration: none; color: var(--text-muted); }
+.links a:hover { color: var(--text); }
+.links .navCta { color: var(--on-money); background: var(--money); padding: 10px 18px; border-radius: var(--r-md); }
+.hero { position: relative; flex: 1; display: grid; align-items: center; padding: var(--s6) var(--s5) clamp(180px, 32vh, 320px); overflow: hidden; }
+.scene { position: absolute; inset: auto 0 0 0; z-index: 0; opacity: 0.9; -webkit-mask-image: linear-gradient(to top, #000 55%, transparent); mask-image: linear-gradient(to top, #000 55%, transparent); }
+.vignette { position: absolute; inset: 0; background: linear-gradient(to top, transparent 40%, var(--bg) 100%), var(--vignette); }
+.copy { position: relative; z-index: 1; display: grid; gap: var(--s3); max-width: 860px; }
+.h1 { font-size: clamp(48px, 9vw, 112px); line-height: 0.95; letter-spacing: -0.035em; }
+.sub { font-size: clamp(18px, 2.2vw, 24px); color: var(--text-muted); max-width: 34ch; animation: fadeUp var(--t-large) var(--ease-out) 600ms both; }
+.ctas { display: flex; gap: var(--s2); flex-wrap: wrap; animation: fadeUp var(--t-large) var(--ease-out) 800ms both; }
+.cta { display: inline-flex; align-items: center; min-height: 60px; padding: 0 32px; border-radius: var(--r-lg); background: var(--money); color: var(--on-money); font: 700 var(--fs-18) var(--font-ui); text-decoration: none; box-shadow: 0 14px 40px -14px color-mix(in oklch, var(--money) 80%, transparent); transition: transform var(--t-micro) var(--ease-out); }
+.cta:active { transform: scale(0.97); }
+.ghostCta { display: inline-flex; align-items: center; min-height: 60px; padding: 0 24px; border-radius: var(--r-lg); color: var(--text); text-decoration: none; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); background: color-mix(in oklch, var(--surface-1) 60%, transparent); }
+.note { color: var(--text-muted); text-shadow: 0 1px 12px var(--bg); font-size: var(--fs-14); }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } }
+@media (max-width: 640px) { .nav { padding: var(--s2); } .links a:not(.navCta) { display: none; } .hero { padding: var(--s4) var(--s2) 200px; } }

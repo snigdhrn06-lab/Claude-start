@@ -1,0 +1,6 @@
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s4); flex-wrap: wrap; }
+.title { margin-top: 10px; }
+.lede { margin-top: 12px; color: var(--text-muted); font-size: var(--fs-18); max-width: 60ch; }
+.right { display: flex; gap: var(--s1); align-items: center; }
+.panel { background: var(--surface-1); border-radius: var(--r-lg); padding: var(--s4); box-shadow: var(--shadow-1), inset 0 0 0 1px var(--line); }
+@media (max-width: 640px) { .panel { padding: var(--s3) var(--s2); border-radius: var(--r-md); } }

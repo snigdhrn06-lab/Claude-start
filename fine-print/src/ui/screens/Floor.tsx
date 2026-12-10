@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import { WEEKS } from '../../engine';
 import { useStore } from '../../state/store';
 import { generateChatter } from '../../ai/client';
@@ -66,7 +66,7 @@ export function Floor() {
       <div className="floor-top">
         <div aria-live="polite" className="week-ticker">Week {Math.max(1, week)} <span className="muted small">of 13</span></div>
         <div className="tickers">
-          <div className="ticker"><div className="tiny muted">Premium booked</div><div className="v">{lakh(deskPremium)}</div></div>
+          <div className="ticker"><div className="tiny muted">Sales booked</div><div className="v">{lakh(deskPremium)}</div></div>
           <div className="ticker"><div className="tiny muted">Accounts opened</div><div className="v">{Math.round(deskAccounts)}</div></div>
           <div className="ticker"><div className="tiny muted">Complaints</div><div className="v">{Math.round(res.desk.complaints * (week / WEEKS))}</div></div>
         </div>

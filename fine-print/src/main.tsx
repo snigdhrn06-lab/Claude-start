@@ -1,19 +1,19 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/fraunces/index.css';
-import '@fontsource-variable/fraunces/wght-italic.css';
-import '@fontsource/ibm-plex-sans/400.css';
-import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
-import '@fontsource/ibm-plex-sans/700.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/ibm-plex-mono/600.css';
+import { RouterProvider } from 'react-router-dom';
+import '@fontsource-variable/bricolage-grotesque/index.css';
+import '@fontsource-variable/onest/index.css';
+import '@fontsource-variable/geist-mono/index.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import './styles/base.css';
 import './ui/app.css';
-import { App } from './App';
+import './lib/settings';
+import { router } from './app/router';
+import { Grain } from './components/Grain';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router} />
+    <Grain />
   </StrictMode>,
 );

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { METRICS, sanitisePlan, type Metric } from '../../engine';
 import { useStore, workingQuarter } from '../../state/store';
 import { PlanDocument } from '../components/PlanDocument';

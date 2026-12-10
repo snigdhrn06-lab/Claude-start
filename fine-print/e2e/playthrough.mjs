@@ -21,7 +21,7 @@ page.on('pageerror', (e) => errors.push(String(e)));
 const shot = (n) => page.screenshot({ path: `${SHOTS}/${n}.png`, fullPage: true });
 const num = (s) => Number(String(s).replace(/[^\d.−-]/g, '').replace('−', '-'));
 
-async function predictAndSign(q, rm = 'Ananya', dir = 'Higher', gamed = 'Accounts') {
+async function predictAndSign(q, rm = 'Ananya', dir = 'Higher', gamed = 'New accounts') {
   await page.getByRole('button', { name: 'Predict and sign' }).click();
   const slip = page.getByLabel('Prediction slip');
   await slip.getByRole('button', { name: rm, exact: true }).click();
@@ -43,23 +43,21 @@ async function verdict() {
 }
 
 try {
-  console.log('Intro → briefing');
-  await page.goto(`${BASE}/?seed=20261215`);
+  console.log('Chapter 1 → briefing');
+  await page.goto(`${BASE}/play`);
   await page.evaluate(() => localStorage.clear());
-  await page.goto(`${BASE}/?seed=20261215`);
-  await shot('intro');
-  await page.getByRole('button', { name: 'Begin' }).click();
+  await page.goto(`${BASE}/play/c/1?seed=20261215`);
   await page.getByRole('heading', { name: 'Welcome to the desk.' }).waitFor();
   await shot('briefing');
   await page.getByRole('button', { name: 'Open the plan desk' }).click();
 
   console.log('Q1: status quo (50% variable, premium 60 / accounts 40, linear, 200% cap)');
   await page.getByRole('button', { name: 'Got it' }).click();
-  await page.getByLabel('Variable', { exact: true }).fill('50');
+  await page.getByLabel('Bonus share', { exact: true }).fill('50');
   await page.waitForFunction(() => document.body.innerText.includes('50% of target pay'));
   ok(await page.locator('.clause.locked').count() === 6, 'six clauses locked in Q1');
   await shot('q1-plan');
-  await predictAndSign(1, 'Ananya', 'Higher', 'Accounts');
+  await predictAndSign(1, 'Ananya', 'Higher', 'New accounts');
   await skipFloor(1, true);
   await shot('q1-results');
   const h1 = await page.locator('h2').first().textContent();
@@ -87,7 +85,7 @@ try {
   await page.getByRole('radio', { name: 'Funded only' }).click();
   await page.waitForFunction(() => document.body.innerText.includes('Account rule off → strict'));
   await shot('q2-plan');
-  await predictAndSign(2, 'Ananya', 'Higher', 'Premium');
+  await predictAndSign(2, 'Ananya', 'Higher', 'Sales');
   await skipFloor(2);
   const q2 = await verdict();
   await shot('q2-results');
@@ -101,7 +99,7 @@ try {
   await page.getByRole('button', { name: 'Plan Q3' }).click();
   await page.getByRole('radio', { name: '100%' }).first().click();
   await page.getByRole('radio', { name: 'Standard' }).click();
-  await predictAndSign(3, 'Rohan', 'Higher', 'Premium');
+  await predictAndSign(3, 'Rohan', 'Higher', 'Sales');
   await skipFloor(3);
   await page.getByRole('button', { name: 'The Board arrives' }).click();
   await page.getByRole('heading', { name: 'The inspection' }).waitFor();
@@ -111,11 +109,11 @@ try {
   await page.getByRole('button', { name: 'Plan Q4' }).click();
 
   console.log('Q4: theory-informed weights');
-  await page.getByLabel('Premium', { exact: true }).fill('30');
-  await page.getByLabel('Accounts', { exact: true }).fill('0');
-  await page.getByLabel('CSAT', { exact: true }).fill('25');
-  await page.getByLabel('Persistency', { exact: true }).fill('25');
-  await page.getByLabel('Team premium', { exact: true }).fill('20');
+  await page.getByLabel('Sales', { exact: true }).fill('30');
+  await page.getByLabel('New accounts', { exact: true }).fill('0');
+  await page.getByLabel('Happy customers', { exact: true }).fill('25');
+  await page.getByLabel('Policies that stick', { exact: true }).fill('25');
+  await page.getByLabel('Team sales', { exact: true }).fill('20');
   await predictAndSign(4, 'Meera', 'Higher', 'None');
   await skipFloor(4);
   await shot('q4-results');
@@ -154,7 +152,7 @@ try {
 
   console.log('Resume after reload');
   await page.reload();
-  await page.getByRole('button', { name: /Resume your run/ }).click();
+  // The chapter route resumes the saved run on its own (no intro button in v2).
   await page.getByRole('heading', { name: 'Annual review' }).waitFor();
   ok(true, 'resume returns to the report');
 
