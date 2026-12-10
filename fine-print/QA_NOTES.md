@@ -45,3 +45,14 @@ Open (owned by later phases):
 - The v1 screens inside `/play/c/1` keep their old layouts (Phase B).
 - No first-time-user timing yet: the tutorial is Phase B.
 - No Lighthouse run yet (Phase F); the shell JS is 102.6 KB gzip (budget 200).
+
+## Phases B–F QA (2026-12-10)
+
+- Unit tests: 91/91 pass (engine calibration, scenario/chapters, progression, share, verify, help, recap, OG escaping). AI tests 8/8.
+- `tsc --noEmit` clean. Production build OK: main JS ~115 kB gzip, CSS ~15 kB gzip (shell budget 200 kB).
+- First-time e2e (`e2e/first-time.mjs`): landing → tutorial finished in 8 clicks, 9.4 s, 0 console errors (target <10 clicks, <180 s).
+- Chapter 1 legacy playthrough (`e2e/playthrough.mjs`): PASSED, incl. resume-after-reload, exports, no console errors.
+- Screenshot sweep (`e2e/shots-v2.mjs`): 14 routes × 3 widths × dark/light, no horizontal overflow, no errors.
+- Fixed after review: negative reveal bars grew from the wrong edge; tie text in IOU chip; chapter list indent; "Pro mode" link had a default button background.
+- Open: Lighthouse not run in this container (no network-free run configured); AI, Supabase, PostHog, Sentry are only exercised in their keyless/fallback paths until the owner adds keys.
+- Note: the engine's wall-clock perf budgets (<400 ms run, <100 ms quarter) failed once when tests ran alongside a build and preview server; they pass on a quiet run. The budgets were left unchanged.

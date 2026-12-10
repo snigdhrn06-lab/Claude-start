@@ -71,3 +71,38 @@ Other: status quo + strict account rule −81.7; zero variable pay 29.5 (Ananya,
 - **Plain-language copy.** The UI reads its labels from `src/content/terms.ts`. The engine keeps its technical `METRIC_LABEL` for tests and exports; no UI screen uses it now.
 - **Reduced motion.** Duration and delay are both zeroed (`animation-delay: 0`). Zeroing only the duration had left staggered landing elements invisible for up to 800 ms.
 - **Routing.** React Router data router; `vercel.json` rewrites non-API paths to `index.html`. Routes from later phases render an honest "arrives in Phase X" page, never a fake one.
+
+## Phases B–F
+
+- **One loop, three uses.** The tutorial, chapters 2–4 and the Daily Desk share one component (`src/game/QuarterGame`) and one autosaved session store. Results are never saved: they are recomputed from the signed plan, because the engine is deterministic. Chapter 1 stays as the full four-quarter v1 flow (restyled). It is the deepest experience and already has inspection, the post-mortem coach, the report and the sandbox, and rewriting it would have put the calibrated teaching moments at risk.
+- **Scenario config, not engine changes.** `packages/engine/src/scenario.ts` wraps the engine. It sets which quarter is played, the history before it, which clauses are open, which measures are allowed and any forced modifiers. The whole desk is always simulated, and `focus` is display-only. A test asserts that the default scenario produces byte-identical results to `simulateRun`. No formula, persona or constant changed.
+- **Engine moved to `packages/engine`** with `.js` import specifiers, so the same files run in Vite, Vitest and Node serverless functions. `src/engine/index.ts` re-exports it.
+- **Score per quarter = real profit of that quarter's work**: the sum of `trueValueOrigin`, which includes the costs that land later. This matches the full-cycle figures in the calibration table.
+- **Stars are computed.**
+  - One star: beat the plan you were handed.
+  - Two stars: close 45% of the gap to the best known plan.
+  - Three stars: close 80% of that gap.
+  - The best known plan is the better of the theory-informed plan (restricted to the open clauses) and a per-chapter target found by a 350-plan random search. In Chapter 2 the restricted theory plan scores *worse* than the status quo. That is the displacement lesson, so the target is needed there.
+  - Tests check that the thresholds are ordered and that each target earns three stars.
+- **Chapter 1 stars**: 1 for finishing, 2 for breaking even, 3 for ₹25L or more (theory-informed gets 37.7).
+- **Tutorial uses one split dial** (sales ↔ new accounts) on the real Q1 engine, focused on Ananya and Vikram. The first-time test does it in 8 clicks and about 8 seconds of automation.
+- **Whisper network** runs the real engine on the draft plan and reports the top reason code as gossip, so it never lies. It costs one Insight token. Tokens are earned by stars only, capped at 10 and never sold.
+- **Streak freezes** are earned (one per 7-day streak, max 2) and applied automatically. There are no reminders or notifications at all in this version, which goes beyond "off by default". Push reminders would need a backend scheduler, so they are cut rather than half-built.
+- **Daily Desk**: the seed is an FNV hash of the IST date. The day's scenario picks one quarter modifier plus two of 28 others (32 in all). The first play is scored and recorded; replays are practice.
+- **Sharing**: the share id is the plan itself (base64url JSON), so `/r/:id` re-runs the engine and marks the score Verified or not. The OG image is a static `og.png`. `api/og.ts` renders per-result SVG cards, but serving per-share OG meta to crawlers would need edge HTML rewriting, which is cut. The in-game "Save image card" makes a 1200×630 PNG on a canvas.
+- **Backend is optional and lazy.**
+  - The Supabase SDK is dynamically imported only when `VITE_SUPABASE_*` is set.
+  - Every table has RLS, and the leaderboard is a view that exposes display names and scores only.
+  - `api/verify` never trusts a client score: it re-simulates with `packages/engine`, allows only today's or yesterday's date (IST), allows one row per user per date and rate-limits by IP.
+  - Guest → account sync merges by maximum and union, never overwriting.
+- **Analytics and monitoring** are off without keys. Analytics are fixed event names with enum or number properties only, never free text, and respect Do Not Track. Sentry is lazy-loaded with tracing off.
+- **AI tasks `help` and `recap_feedback`** use the same validated `callAI` path: schema, word caps and a number guard. Both have deterministic fallbacks labelled Scripted. The help assistant answers only from the help articles and glossary.
+- **PWA**: a hand-written service worker (network-first for pages, cache-first for hashed assets, never `/api/`) instead of a plugin, to keep the build simple. The icons and OG image are rendered from SVG/HTML with the bundled Chromium (`scripts/make-icons.mjs`).
+- **Landing**: an IntersectionObserver reveal for the story beats, Lenis smooth scrolling and GSAP SplitText for the headline. Lenis and GSAP load only on the landing page, only with full motion, and after first paint, so they don't hold back LCP.
+- **Cuts** (honest list):
+  - No drag-to-resize pie. The donut is a live view of per-measure sliders, which are accessible by keyboard.
+  - No MorphSVG or Flip: the transitions use View Transitions and CSS.
+  - No per-share OG HTML.
+  - No push reminders.
+  - No weekly leaderboard: daily only.
+  - The office scene draws particles with CSS/SVG rather than canvas, which holds 60 fps for 6 desks.

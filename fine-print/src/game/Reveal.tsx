@@ -18,7 +18,9 @@ import s from './game.module.css';
 export function predictionChips(r: QuarterResult, p: QPrediction, value: number, start: number, short?: boolean) {
   const top = topBonusRm(r);
   const gamedMetric = (r.gamingFlags[0]?.metric ?? 'none') as Metric | 'none';
-  const chips = [{ q: 'Biggest bonus', you: p.topBonus ? firstName(r.rms.find((x) => x.rmId === p.topBonus)?.name ?? p.topBonus) : '–', actual: firstName(top.name), right: p.topBonus === top.rmId || r.rms.filter((x) => Math.abs(x.bonus - top.bonus) < 0.005).some((x) => x.rmId === p.topBonus) }];
+  const tied = r.rms.filter((x) => Math.abs(x.bonus - top.bonus) < 0.005);
+  const actual = tied.length > 1 ? `a tie between ${tied.map((x) => firstName(x.name)).join(' and ')}` : firstName(top.name);
+  const chips = [{ q: 'Biggest bonus', you: p.topBonus ? firstName(r.rms.find((x) => x.rmId === p.topBonus)?.name ?? p.topBonus) : '–', actual, right: tied.some((x) => x.rmId === p.topBonus) }];
   if (!short) {
     chips.push({ q: 'Beat the old plan', you: p.dir === 'up' ? 'Yes' : p.dir === 'down' ? 'No' : '–', actual: value > start ? 'Yes' : 'No', right: (p.dir === 'up') === value > start });
     chips.push({ q: 'Gamed measure', you: p.gamed === 'none' ? 'Nothing' : p.gamed ? metricLabel(p.gamed) : '–', actual: gamedMetric === 'none' ? 'Nothing' : metricLabel(gamedMetric), right: p.gamed === gamedMetric || r.gamingFlags.some((f) => f.metric === p.gamed) });
@@ -85,7 +87,7 @@ export function Reveal({ result, value, stars, thresholds, prediction, rewards, 
 
       <div className={s.split}>
         <section className={s.col} aria-labelledby="sb-h">
-          <h3 id="sb-h"><Icon name="trophy" size={18} /> <Term id="scoreboard" />: bonus paid</h3>
+          <h3 id="sb-h"><Icon name="trophy" size={18} /> What the scoreboard paid</h3>
           {rms.map((r) => (
             <div key={r.rmId} className={s.bar}>
               <Avatar id={r.rmId} name={r.name} size={36} state={phase === 2 ? stateFor(r, { reveal: true }) : 'idle'} />
@@ -96,12 +98,12 @@ export function Reveal({ result, value, stars, thresholds, prediction, rewards, 
           ))}
         </section>
         <section className={s.col} aria-labelledby="rp-h">
-          <h3 id="rp-h"><Icon name="coin" size={18} /> <Term id="realProfit" />: worth to the bank</h3>
+          <h3 id="rp-h"><Icon name="coin" size={18} /> What each RM was really worth</h3>
           {rms.map((r) => (
             <div key={r.rmId} className={s.bar}>
               <span className={s.barName}>{firstName(r.name)}</span>
               <span className={`${s.track} ${s.diverge}`}>
-                <i className={r.trueValueOrigin >= 0 ? s.fillReal : s.fillLeak} style={{ width: phase ? `${(Math.abs(r.trueValueOrigin) / maxV) * 50}%` : 0, [r.trueValueOrigin >= 0 ? 'left' : 'right']: '50%' }} />
+                {(() => { const w = phase ? (Math.abs(r.trueValueOrigin) / maxV) * 50 : 0; return <i className={r.trueValueOrigin >= 0 ? s.fillReal : s.fillLeak} style={{ width: `${w}%`, left: r.trueValueOrigin >= 0 ? '50%' : `${50 - w}%`, transition: 'width 700ms var(--ease-out), left 700ms var(--ease-out)' }} />; })()}
               </span>
               <span className={`num ${s.barNum} ${r.trueValueOrigin >= 0 ? 'real' : 'leak'}`}>{lakh(r.trueValueOrigin)}</span>
               {phase === 2 && <span className={`${s.floatNum} num ${r.trueValueOrigin >= 0 ? 'real' : 'leak'}`} aria-hidden="true">{signedLakh(r.trueValueOrigin)}</span>}

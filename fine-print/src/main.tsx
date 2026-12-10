@@ -20,3 +20,8 @@ createRoot(document.getElementById('root')!).render(
 );
 
 initMonitoring();
+
+// Offline support in production builds only (the dev server serves modules that should not be cached).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });
+}

@@ -19,3 +19,8 @@
 ## Redesign v2, Phase A
 
 Prompt: "Claude Code redesign prompt v2: The Fine Print, rebuilt as a real product" (phases A–F). Phase A: audit (`REDESIGN_AUDIT.md`), plan (`REDESIGN_PLAN.md`), tokens, fonts, icon set, app shell (rail, top bar, bottom tabs, ⌘K palette), StepRail, PrimaryDock, settings, home hub and landing hero; v1 moved under `/play/c/1`. No AI prompt templates changed in this phase.
+
+## Phases B–F
+
+- New AI tasks: `help` (answers from the 14 help articles only, cites article ids, scripted search fallback) and `recap_feedback` (one-paragraph season note grounded in the player's own chapter results; deterministic fallback). Both go through `/api/ai` with zod schemas and are labelled AI vs Scripted in the UI.
+- Water-cooler whispers, chapter targets and daily modifiers are deterministic engine output, not model text.
