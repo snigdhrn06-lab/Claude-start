@@ -1,0 +1,17 @@
+.av { display: block; flex: none; overflow: visible; }
+.bg { fill: color-mix(in oklch, var(--c) 18%, var(--surface-2)); }
+.ring .bg { stroke: var(--c); stroke-width: 2; }
+.body { transform-origin: 32px 60px; }
+.typing .head { animation: bob 1.4s var(--ease-in-out) infinite; transform-origin: 32px 40px; }
+.oncall .head { animation: tilt 2.6s var(--ease-in-out) infinite; transform-origin: 32px 40px; }
+.celebrating .body { animation: hop 0.9s var(--ease-snap) infinite; }
+.sweating .drop { animation: drip 1.2s ease-in infinite; }
+.sheepish .head { transform: rotate(-6deg); transform-origin: 32px 40px; }
+.packing .body { animation: away 3s var(--ease-in-out) infinite; }
+.eyes { animation: blink 5s infinite; transform-origin: 32px 28px; }
+@keyframes bob { 50% { transform: translateY(1.2px) rotate(1deg); } }
+@keyframes tilt { 50% { transform: rotate(-5deg); } }
+@keyframes hop { 40% { transform: translateY(-4px); } }
+@keyframes drip { from { transform: translateY(0); opacity: 1; } to { transform: translateY(9px); opacity: 0; } }
+@keyframes away { 50% { transform: translateX(3px); } }
+@keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }

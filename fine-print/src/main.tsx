@@ -8,6 +8,7 @@ import '@fontsource/instrument-serif/400-italic.css';
 import './styles/base.css';
 import './ui/app.css';
 import './lib/settings';
+import { initMonitoring } from './lib/monitoring';
 import { router } from './app/router';
 import { Grain } from './components/Grain';
 
@@ -17,3 +18,5 @@ createRoot(document.getElementById('root')!).render(
     <Grain />
   </StrictMode>,
 );
+
+initMonitoring();

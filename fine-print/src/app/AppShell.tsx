@@ -59,6 +59,7 @@ function AvatarMenu() {
         <div className={s.menu} role="menu">
           <div className={s.menuHead}><strong>{name}</strong><span className="muted">Playing as a guest. Progress is saved on this device.</span></div>
           <button role="menuitem" onClick={() => go('/profile')}><Icon name="user" size={18} />Profile</button>
+          <button role="menuitem" onClick={() => go('/leaderboard')}><Icon name="trophy" size={18} />Leaderboard</button>
           <button role="menuitem" onClick={() => go('/settings')}><Icon name="gear" size={18} />Settings</button>
           <button role="menuitem" onClick={() => { setOpen(false); window.dispatchEvent(new Event('fp:palette')); }}><Icon name="search" size={18} />Search <kbd className={s.kbd}>Ctrl K</kbd></button>
         </div>

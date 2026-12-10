@@ -9,3 +9,4 @@
   .actions > button { width: 100%; }
   .hint { text-align: center; }
 }
+@media (max-width: 860px) { .dock { bottom: calc(64px + env(safe-area-inset-bottom)); } }

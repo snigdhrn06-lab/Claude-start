@@ -28,3 +28,6 @@ export const FeedbackSchema = z.object({
 export type Classify = z.infer<typeof ClassifySchema>;
 export type Reply = z.infer<typeof ReplySchema>;
 export type FeedbackAI = z.infer<typeof FeedbackSchema>;
+
+export const HelpSchema = z.object({ answer: z.string().min(1), article_ids: z.array(z.string()) });
+export const RecapSchema = z.object({ note: z.string().min(1) });

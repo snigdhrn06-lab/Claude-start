@@ -1,13 +1,2 @@
-export * from './types';
-export * from './actions';
-export * from './plan';
-export * from './personas';
-export * from './rng';
-export * from './reasons';
-export * from './concepts';
-export * from './reference';
-export { chooseOption, evaluateOption, BREAKDOWN_LABELS } from './choose';
-export type { Breakdown, Choice, ChoiceInput } from './choose';
-export { createInitialState, simulateQuarter, simulateRun, continueRun, replayTo, totalTrueValue, fullCycleByOrigin, inspectionShare, provisionShare, HIRING_COST, PRIZE } from './simulate';
-export type { SimOptions } from './simulate';
-export { K } from './constants';
+// The engine lives in packages/engine so the browser, tests and the server verifier share one copy.
+export * from '../../packages/engine/src/index.js';

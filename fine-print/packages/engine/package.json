@@ -1,0 +1,9 @@
+{
+  "name": "@fine-print/engine",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic incentive-design simulation shared by the browser, tests and the score-verification function.",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

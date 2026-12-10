@@ -1,7 +1,7 @@
 // CLI: prints a 4-quarter run for a plan JSON.
 //   npm run run-plan -- [plan.json | statusQuo | theory | zero] [--seed 123] [--q2 '{"accountRule":"strict"}']
 import { readFileSync } from 'node:fs';
-import { REFERENCE_PLANS, ZERO_VARIABLE_PLAN, sanitisePlan, simulateRun, DEFAULT_SEED, type Plan, ACTIONS } from '../src/engine/index';
+import { REFERENCE_PLANS, ZERO_VARIABLE_PLAN, sanitisePlan, simulateRun, DEFAULT_SEED, type Plan, ACTIONS } from '../packages/engine/src/index.js';
 
 const args = process.argv.slice(2);
 const seedIdx = args.indexOf('--seed');

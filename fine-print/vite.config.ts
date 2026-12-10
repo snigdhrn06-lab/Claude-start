@@ -7,5 +7,5 @@ export default defineConfig({
   // Inline (empty) PostCSS config: stops Vite picking up the repo root's Tailwind config, which belongs to another app.
   css: { postcss: { plugins: [] } },
   build: { target: 'es2020', chunkSizeWarningLimit: 600 },
-  test: { environment: 'node', include: ['src/**/*.test.ts'], testTimeout: 600000 },
+  test: { environment: 'node', include: ['src/**/*.test.ts', 'packages/**/*.test.ts'], testTimeout: 600000 },
 } as any);

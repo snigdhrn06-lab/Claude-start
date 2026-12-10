@@ -2,7 +2,7 @@
 // number-guarded and disclosure-guarded; anything that fails twice falls back to labelled scripted text.
 import type { z } from 'zod';
 import type { AITask } from './prompts';
-import { ChatterSchema, ClassifySchema, CoachSchema, FeedbackSchema, MemoSchema, ReplySchema } from './schemas';
+import { ChatterSchema, ClassifySchema, CoachSchema, FeedbackSchema, HelpSchema, MemoSchema, RecapSchema, ReplySchema } from './schemas';
 import { capWords, disclosureGuard, isExactQuote, numberGuard } from './guards';
 import { buildRMFacts, evidencePack, memoFacts, releaseReasons, type RMFacts } from './facts';
 import { chatterFallback, coachFollowUp, CRITERIA_LABELS, feedbackFallback, interviewFallback, memoFallback, postMortemQuestions } from './fallbacks';
@@ -205,4 +205,44 @@ export async function reflectionFeedback(game: GameState, reflection: string, ai
     }
   }
   return { ...checklist, source: 'scripted' };
+}
+
+// ---------------- Help assistant ----------------
+
+export interface HelpDoc { id: string; title: string; body: string }
+
+/** Local fallback: rank articles by shared words. Always available, labelled Scripted. */
+export function searchHelp(question: string, docs: HelpDoc[]): HelpDoc[] {
+  const words = question.toLowerCase().match(/[a-z]{3,}/g) ?? [];
+  const score = (d: HelpDoc) => words.reduce((a, w) => a + (d.title.toLowerCase().includes(w) ? 3 : 0) + (d.body.toLowerCase().includes(w) ? 1 : 0), 0);
+  return docs.map((d) => [d, score(d)] as const).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([d]) => d);
+}
+
+export async function askHelp(question: string, docs: HelpDoc[], aiOn: boolean): Promise<{ answer: string; ids: string[]; source: 'ai' | 'scripted' }> {
+  const hits = searchHelp(question, docs);
+  if (aiOn) {
+    const ctx = (hits.length ? hits : docs.slice(0, 6)).map((d) => ({ id: d.id, title: d.title, body: d.body.slice(0, 600) }));
+    const r = await callAI('help', { question: question.slice(0, 400), articles: ctx }, HelpSchema, (x) => (capWords(x.answer, 80) ? null : 'Answer longer than 80 words.'));
+    if (r) return { answer: r.answer, ids: r.article_ids.filter((id) => docs.some((d) => d.id === id)), source: 'ai' };
+  }
+  if (!hits.length) return { answer: 'I couldn’t find that in the help articles. Try the glossary below, or browse the topics.', ids: [], source: 'scripted' };
+  return { answer: hits[0].body.split('. ').slice(0, 2).join('. ').replace(/\.?$/, '.'), ids: hits.map((h) => h.id), source: 'scripted' };
+}
+
+// ---------------- Season recap note ----------------
+
+export interface RecapFacts { total: number; quarters: number[]; mvp: string; gamer: string; gamerHow: string; concepts: string[] }
+
+export function recapFallback(f: RecapFacts): string {
+  const best = f.quarters.indexOf(Math.max(...f.quarters)) + 1;
+  return `Q${best} was your strongest quarter, and ${f.mvp} carried the desk. Watch ${f.gamer} next time: ${f.gamerHow}. ${f.concepts.length ? `You met ${f.concepts[0].toLowerCase()} first-hand.` : ''}`.trim();
+}
+
+export async function recapNote(f: RecapFacts, aiOn: boolean): Promise<TextLine> {
+  const allowed = [f.total, ...f.quarters].map((x) => Math.round(x * 10) / 10);
+  if (aiOn) {
+    const r = await callAI('recap_feedback', { ...f, allowed_numbers: allowed }, RecapSchema, (x) => (capWords(x.note, 60) ? numErr(x.note, allowed) : 'Note longer than 60 words.'));
+    if (r) return { text: r.note, source: 'ai' };
+  }
+  return { text: recapFallback(f), source: 'scripted' };
 }

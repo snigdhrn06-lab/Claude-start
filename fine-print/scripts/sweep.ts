@@ -1,7 +1,7 @@
 // Random 2,000-plan sweep for exploits: no plan may exceed 1.5× the theory-informed plan.
 //   npm run sweep -- [n] [seed]
-import { REFERENCE_PLANS, simulateRun, DEFAULT_SEED } from '../src/engine/index';
-import { randomPlans } from '../src/engine/sweep';
+import { REFERENCE_PLANS, simulateRun, DEFAULT_SEED } from '../packages/engine/src/index.js';
+import { randomPlans } from '../packages/engine/src/sweep.js';
 
 const n = Number(process.argv[2] ?? 2000);
 const seed = Number(process.argv[3] ?? DEFAULT_SEED);

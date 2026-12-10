@@ -16,6 +16,13 @@ import { Inspection } from '../../ui/screens/Inspection';
 import { PostMortem } from '../../ui/screens/PostMortem';
 import { Report } from '../../ui/screens/Report';
 import { Sandbox } from '../../ui/screens/Sandbox';
+import { progressEvents, totalTrueValue } from '../../engine';
+import { useProfile } from '../../progress/profile';
+import { Link } from 'react-router-dom';
+
+/** Chapter 1 stars from the full-year real profit: finish = 1, break even = 2, ₹25L+ = 3. */
+export const yearStars = (total: number) => (total >= 25 ? 3 : total >= 0 ? 2 : 1);
+const RECORD_KEY = 'fp-ch1-recorded';
 
 class ScreenBoundary extends Component<{ children: ReactNode; screen: string }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -101,6 +108,20 @@ export function LegacyGame() {
     checkHealth().then((ok) => { if (live) setAI({ checked: true, available: ok }); });
     return () => { live = false; };
   }, [setAI]);
+  // Record a finished year in the progression layer once per distinct run.
+  const results = useStore((s) => s.game.results);
+  const seed = useStore((s) => s.seed);
+  useEffect(() => {
+    if (results.length < 4 || (screen !== 'report' && screen !== 'postmortem')) return;
+    const sig = `${seed}:${JSON.stringify(useStore.getState().plans)}`;
+    if (localStorage.getItem(RECORD_KEY) === sig) return;
+    localStorage.setItem(RECORD_KEY, sig);
+    const total = Math.round(totalTrueValue(results) * 10) / 10;
+    useProfile.getState().recordPlay({
+      events: results.flatMap(progressEvents), stars: yearStars(total), chapter: 1, value: total, deltaVsStart: total + 37.1,
+      predictionsRight: 0, confessions: useStore.getState().interviews.filter((i) => i.evidence && i.disclosed.length > 0).length, whispers: 0, usedUndo: false, pro: true,
+    });
+  }, [results, screen, seed]);
   // The v1 intro is replaced by the home hub: entering the chapter resumes or starts the run.
   useEffect(() => {
     if (screen !== 'intro') return;
@@ -125,6 +146,12 @@ export function LegacyGame() {
         <div className="banner offline" role="status" style={{ borderRadius: 14, marginBottom: 16 }}>
           <span>AI is offline. RM voices use scripted lines, marked <span className="label-chip scripted">Scripted</span>. The game is unaffected.</span>
           <button className="btn small ghost" onClick={() => setAiOpen(true)}>Use my own key</button>
+        </div>
+      )}
+      {results.length >= 4 && screen === 'report' && (
+        <div className="banner notice" role="status" style={{ borderRadius: 14, marginBottom: 16 }}>
+          <span>Your year is in. See it as a story: the best and worst moments, your RMs’ year and what you learned.</span>
+          <Link className="btn small" to="/play/recap">Watch your season recap</Link>
         </div>
       )}
       {notice && (
