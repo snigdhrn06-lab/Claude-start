@@ -1,7 +1,7 @@
 // Shared server-side AI handler: used by the Vercel function (api/ai.ts) and the
 // Vite dev middleware. The API key never leaves the server.
 import Anthropic from '@anthropic-ai/sdk';
-import { AI_TASKS, TASK_CONFIG, systemPrompt, type AITask } from '../src/ai/prompts';
+import { AI_TASKS, TASK_CONFIG, systemPrompt, type AITask } from '../src/ai/prompts.js';
 
 export interface AIEnv {
   ANTHROPIC_API_KEY?: string;

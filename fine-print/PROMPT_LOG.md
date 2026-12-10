@@ -1,0 +1,14 @@
+# Prompt log
+
+1. **Brief received**: one master prompt specifying the whole product, engine formulas, calibration targets, AI rules, stack, design and QA.
+2. **Environment check**: found an existing repo with other apps, so built in `fine-print/`. No API key or Vercel CLI; scripted fallback is the default path.
+3. **Engine first** (pure TS), then tests. Mistakes and fixes:
+   - End-provision relabelling mutated shared ledger objects → rewrote it as a non-mutating copy.
+   - With recognised accounting, the cost of the Q2 strict rule only appeared after the Q3 inspection → added origin-attributed conduct charges (full-cycle view). Totals unchanged.
+   - No timing games appeared at all → raised `ratchetFactor` to 2.5 (logged).
+   - Ananya sandbagged under a linear plan because of an audit asymmetry in the timing term → netted the audit share out of next-quarter payout.
+   - Sweep found exploits at 1.56× and then 1.79× theory → audit idling factor, and ratchet fear only on ratcheted metrics. Now 1.35×.
+   - My own extra calibration clause (gap ≥ 2× theory) failed at 74.86 vs 75.48. I replaced it with the sign-robust TH − SQ ≥ 2·|SQ| instead of tuning constants to pass a check I had invented.
+4. **AI layer**: server handler with a fixed task whitelist, size cap, rate limit and key kept server-side; client with zod schema, number guard, disclosure guard, word caps, quote check, one retry, then labelled scripted fallback.
+5. **UI**: auditor's-ledger design; screens built in flow order. The first E2E run passed; visual QA then found and fixed slider focus, jumping weights, chart scale, demo chatter and mobile tables (see QA_NOTES.md).
+6. **Deploy prep**: found extensionless relative imports in the serverless function, which break under ESM on Vercel → added `.js` extensions.

@@ -1,0 +1,59 @@
+# DECISIONS
+
+## Environment findings (checked before building)
+
+- Ubuntu 24.04 container, Node 22, npm 10, 4 cores. Chromium + Playwright 1.63 preinstalled at `/opt/pw-browsers`; installed the matching `playwright@1.63.0` as a dev dependency instead of `@playwright/test` (no browser download needed).
+- The repository root (`Claude-start`) already holds unrelated apps (a Next.js app and `sapthagiri-app`). The Fine Print is a self-contained project in `fine-print/`. **On Vercel, set Root Directory = `fine-print`.**
+- No Vercel CLI or Vercel credentials in the container, and no `ANTHROPIC_API_KEY`. So: not deployed from here, and the AI path was tested only through its guards, handler tests and the scripted fallback. The game is fully playable without a key.
+- Toolchain: TypeScript 7 (`tsc --noEmit -p .`; `tsc -b` replaced in the build script), Vite 8, Vitest 5, React 18, Zustand 5, Framer Motion, d3-scale/d3-shape, zod 4, `@anthropic-ai/sdk`.
+
+## Product decisions
+
+- **True value shown two ways.** "Recognised" = value booked in a quarter (accounting view, includes later bills for earlier work). "Full-cycle" = everything a quarter's work will eventually be worth, with later lapses, remediation, clawbacks and the conduct-risk charges attributed back to the quarter that caused them. Full-cycle is the honest measure and is what the prediction "higher or lower" is scored on, what the chart plots and what the post-mortem uses. Totals are identical either way.
+- **Conduct-risk attribution.** Each origin quarter o ≤ 3 carries `0.45·0.8^(3−o)` of its conduct-risk contribution as the expected inspection charge, and `0.25·0.8^(4−o)` as the year-end provision share. This makes the cost of mis-selling visible in the quarter it happens (aha 2 shows at Q2, not only after the inspection).
+- **Chart.** Two aligned panels (scorecard average % vs full-cycle ₹L) instead of a single index chart: the baseline full-cycle value is negative (−2.1), so indexing to Q0 = 100 would be meaningless.
+- **Aha 1 highlighting.** Under the status quo Ananya and Vikram tie at the top bonus (₹3.00L, capped). All tied top earners are circled in the measured ledger, the lowest-worth RM in the earned ledger.
+- **Weights UI.** Sliders hold raw points; the score uses them rescaled to 100% (shown live). All-zero weights mean no variable pay.
+- **Clause schedule.** Ten clauses: variable share, weights, curve, cap (Q1); account rule, complaint gate, plus persistency and team weights (Q2); clawback, audit, ratchet, tournament (Q3). The sandbox opens everything.
+- **Interviews.** 3 per quarter across all RMs. Six topic chips always work (fallback-safe); free text is classified by AI when available, otherwise by a keyword classifier. The disclosure gate is code: open reasons always, guarded reasons only when asked about their topic, hidden reasons only with relevant evidence attached (audit or Board findings).
+- **Resignations** take effect at quarter end; a rookie (k = 0.75, Joseph's preferences) replaces them. Hiring cost lands in the next quarter, or the year-end provision after Q4.
+- **Demo mode** `?demo=1` loads a status-quo Q1 already played, on the results screen.
+- **Persistence** stores only inputs (seed, plans, predictions, interviews, text); the engine state is replayed on load (deterministic). Corrupt saves are discarded with a notice.
+- **Report** includes the theory-informed plan as a dashed comparison line, and status-quo / theory-informed totals for the same seed.
+
+## Engine decisions (where the spec was ambiguous)
+
+- Timing choice values next quarter's payout at face value (weight 1, not μ). With μ-weighting, a linear, uncapped, no-ratchet plan still made RMs shift sales, which contradicts the spec's own statement that such plans produce no timing games.
+- Next quarter is assumed to repeat this quarter's allocation without carry-in; its payout is netted for the expected audit penalty share (fixes an asymmetry that made Ananya sandbag under linear pay).
+- Pulled-forward premium adds to unsuitable premium exactly as specified (+0.15·pulled); deferral does not. Carry-in carries signed premium only.
+- RMs choose on expected CSAT (noise mean 0); outcomes use the noise draw.
+- Audit forfeits are real (reduce pay and bank cost). Empty weights ⇒ effective v = 0.
+- The ratchet applies to premium and accounts targets only.
+- Tournament threshold = second-highest score among the others (pass 1 from last allocations, pass 2 from pass-1 choices). Two passes only when team weight > 0 or tournament on.
+- Initial conduct-risk stock M0 = one quarter of baseline unsuitable premium + ghost risk; baseline-era remediation and lapses land in Q1/Q2.
+- Server-side "fallback models" parameter not used: a failed AI call falls back to labelled scripted text instead.
+
+## Calibration log (every constant change)
+
+Spec constants kept unchanged: conduct decay 0.8, ghost risk 0.3, inspection rate 0.45, threshold ₹40L, surcharge ₹5L, viral 10/3, provision rate 0.25, ghost provision 0.05.
+
+| Constant | Spec | Now | Why |
+|---|---|---|---|
+| `ratchetFactor` | 0.5 | 2.5 | At 0.5 the ratchet priced only one quarter of a permanent target rise and no RM ever sandbagged (target 5 unreachable). 1.5 gave 1 timer on status quo + 50% ratchet, 2.0 exactly 2 (fragile), 2.5 gives 4. |
+| `auditIdleFactor` | 0 (implicit) | 2 | Idling cost becomes −0.12·(1 + 2a)·max(0, COAST − 2): "reliable when watched". Without it, the random sweep found plans at 1.56× the theory-informed value. Theory-informed rises 32.7 → 37.7 (Vikram advises instead of coasting). Values 2/4/6 give the same result. |
+| Ratchet fear term | max(0, S − 1) | w_P·max(0, P/T_P − 1) + w_A·max(0, A/T_A − 1) | Fear only on ratcheted metrics. The old form let team-only + ratchet plans make everyone service with zero bonus (sweep exploit at 1.79× theory). |
+
+Explored and rejected: lowering inspection/provision rates (the status quo stays negative regardless; spec values kept).
+
+Honest notes: a cliff alone never produces timing games here (baseline targets are easy, RMs clear 90% comfortably). Target 5 is met through the ratchet branch of its "or". The status-quo total is negative, so target 3 is tested both as TH ≥ 3·SQ and the sign-robust TH − SQ ≥ 2·|SQ| (74.9 ≥ 74.2).
+
+## Reference results (seed 20261215)
+
+| Plan | Q1 | Q2 | Q3 | Q4 | Year-end | **Total** |
+|---|---|---|---|---|---|---|
+| Status quo (recognised) | 5.1 | 5.8 | −25.5 | 4.3 | −26.8 | **−37.1** |
+| Theory-informed (recognised) | 13.8 | 14.6 | 3.9 | 14.2 | −8.8 | **37.7** |
+| Status quo, full cycle by quarter | −6.8 | −8.2 | −16.3 | −3.3 | | |
+| Theory-informed, full cycle by quarter | 10.1 | 10.2 | 8.0 | 12.0 | | |
+
+Other: status quo + strict account rule −81.7; zero variable pay 29.5 (Ananya, Farah, Meera resign after Q2); default plan −21.3. Random sweep of 2,000 plans: best 50.8 = 1.35× theory-informed (limit 1.5×).

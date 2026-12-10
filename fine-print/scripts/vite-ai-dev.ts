@@ -1,7 +1,7 @@
 // Serves /api/ai during `npm run dev` using the same handler as the Vercel function.
 import type { Plugin } from 'vite';
 import { loadEnv } from 'vite';
-import { handleAI } from '../api/_handler';
+import { handleAI } from '../api/_handler.js';
 
 export function aiDevMiddleware(): Plugin {
   return {

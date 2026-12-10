@@ -6,7 +6,7 @@
   "description": "The Fine Print: an incentive-design simulation for PromptEd 2026",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc --noEmit -p . && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",

@@ -1,6 +1,6 @@
 // Vercel serverless function: POST { task, payload } → { available, text? , error? }; GET → { available }.
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { handleAI } from './_handler';
+import { handleAI } from './_handler.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const raw = typeof req.body === 'string' ? req.body : req.body ? JSON.stringify(req.body) : '';

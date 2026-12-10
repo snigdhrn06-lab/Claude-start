@@ -217,19 +217,16 @@ export function topBonusIds(r: QuarterResult): string[] {
   return r.rms.filter((x) => Math.abs(x.bonus - max) < 1e-6).map((x) => x.rmId);
 }
 
-export function scorePrediction(p: Prediction | null | undefined, r: QuarterResult, prevTrue: number): PredictionScore | null {
+/** Direction is judged on full-cycle value (the honest measure), passed in by the caller. */
+export function scorePrediction(p: Prediction | null | undefined, r: QuarterResult, prevTrue: number, curTrue: number): PredictionScore | null {
   if (!p) return null;
   const top = topBonusIds(r);
   const topBonus = !!p.topBonus && top.includes(p.topBonus);
-  const dir = r.desk.trueValue >= prevTrue ? 'higher' : 'lower';
+  const dir = curTrue >= prevTrue ? 'higher' : 'lower';
   const trueDir = p.trueDir === dir;
   const flagged = new Set(r.gamingFlags.map((f) => f.metric));
   const gamed = p.gamed === 'none' ? flagged.size === 0 : !!p.gamed && flagged.has(p.gamed);
   return { topBonus, trueDir, gamed, correct: Number(topBonus) + Number(trueDir) + Number(gamed) };
-}
-
-export function prevTrueValue(game: GameState, q: number): number {
-  return q <= 1 ? game.baseline.trueValue : game.results[q - 2].desk.trueValue;
 }
 
 export function referenceTotals(seed: number) {
