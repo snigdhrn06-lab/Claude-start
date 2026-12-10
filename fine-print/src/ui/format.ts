@@ -1,0 +1,10 @@
+export const lakh = (x: number, d = 1) => `${x < 0 ? '−' : ''}₹${Math.abs(x).toFixed(d)}L`;
+export const signedLakh = (x: number, d = 1) => `${x < 0 ? '−' : x > 0 ? '+' : ''}₹${Math.abs(x).toFixed(d)}L`;
+export const num = (x: number, d = 1) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(d)}`;
+export const pct = (x: number, d = 0) => `${(x * 100).toFixed(d)}%`;
+export const initials = (name: string) => name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
+export const firstName = (name: string) => name.split(' ')[0];
+export const capLabel = (c: number) => (c >= 3 ? 'no cap' : `${Math.round(c * 100)}%`);
+export const curveLabel = { linear: 'linear', cliff: 'cliff at 90%', accelerator: 'accelerator above 100%' } as const;
+export const auditLabel: Record<number, string> = { 0: 'no', 0.25: 'light', 0.5: 'standard', 1: 'forensic' };
+export const qLabel = (q: number) => (q === 0 ? 'Q0' : q === 5 ? 'Year end' : `Q${q}`);

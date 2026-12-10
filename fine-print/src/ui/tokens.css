@@ -1,0 +1,39 @@
+/* The auditor's ledger: design tokens. */
+:root {
+  --paper: #f4efe6;
+  --paper-2: #eae3d6;
+  --paper-3: #fbf8f2;
+  --ink: #1c1b19;
+  --ink-2: #5a564f;
+  --rule: #cfc6b6;
+  --ledger-green: #2f5d50;
+  --audit-red: #b23a2e;
+  --highlighter: #f1d36b;
+  --stamp-blue: #2c4a7a;
+  --pending: #a39c8f;
+  --pending-text: #6f685d; /* pending figures used as text: 4.6:1 on paper */
+
+  --font-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --fs-44: 44px; --fs-32: 32px; --fs-24: 24px; --fs-19: 19px; --fs-16: 16px; --fs-14: 14px; --fs-12: 12px;
+
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 40px; --s6: 48px; --s8: 64px;
+
+  --lift: 0 2px 0 rgba(28, 27, 25, 0.06);
+  --radius: 2px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-micro: 120ms; --t-small: 220ms; --t-medium: 420ms; --t-large: 700ms;
+
+  /* Activity colours (each also carries a pattern). */
+  --act-adv: #2f5d50;
+  --act-serv: #8fb3a5;
+  --act-ref: #2c4a7a;
+  --act-acq: #8ea3c4;
+  --act-push: #b23a2e;
+  --act-ghost: #b23a2e;
+  --act-coast: #eae3d6;
+}

@@ -12,7 +12,7 @@ export function aiDevMiddleware(): Plugin {
         let body = '';
         req.on('data', (c) => { body += c; if (body.length > 64 * 1024) req.destroy(); });
         req.on('end', async () => {
-          const out = await handleAI(req.method ?? 'GET', body, String(req.headers['x-session-id'] ?? 'dev'), env);
+          const out = await handleAI(req.method ?? 'GET', body, String(req.headers['x-session-id'] ?? 'dev'), env, Date.now(), req.headers['x-user-key'] as string | undefined);
           res.statusCode = out.status;
           res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify(out.body));
@@ -25,7 +25,7 @@ export function aiDevMiddleware(): Plugin {
         let body = '';
         req.on('data', (c) => { body += c; });
         req.on('end', async () => {
-          const out = await handleAI(req.method ?? 'GET', body, String(req.headers['x-session-id'] ?? 'preview'), env);
+          const out = await handleAI(req.method ?? 'GET', body, String(req.headers['x-session-id'] ?? 'preview'), env, Date.now(), req.headers['x-user-key'] as string | undefined);
           res.statusCode = out.status;
           res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify(out.body));

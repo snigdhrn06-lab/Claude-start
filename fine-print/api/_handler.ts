@@ -29,8 +29,10 @@ function textOf(msg: Anthropic.Message): string {
   return '';
 }
 
-export async function handleAI(method: string, rawBody: string, clientKey: string, env: AIEnv, now = Date.now()): Promise<AIResponse> {
-  const available = !!env.ANTHROPIC_API_KEY;
+export async function handleAI(method: string, rawBody: string, clientKey: string, env: AIEnv, now = Date.now(), userKey?: string): Promise<AIResponse> {
+  // A session-only key pasted by the user (local demos) is used only when the server has none. Never stored or logged.
+  const apiKey = env.ANTHROPIC_API_KEY || (userKey && /^sk-ant-[\w-]{10,}$/.test(userKey) ? userKey : '');
+  const available = !!apiKey;
   if (method === 'GET') return { status: 200, body: { available } };
   if (method !== 'POST') return { status: 405, body: { error: 'Method not allowed' } };
   if (rawBody.length > MAX_PAYLOAD) return { status: 413, body: { error: 'Payload too large' } };
@@ -54,7 +56,7 @@ export async function handleAI(method: string, rawBody: string, clientKey: strin
   const retryNote = typeof (payload as { retry_error?: unknown }).retry_error === 'string'
     ? `\n\nYour previous answer was rejected: ${(payload as { retry_error: string }).retry_error}. Fix it and return valid JSON only.` : '';
 
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, timeout: TIMEOUT_MS, maxRetries: 0 });
+  const client = new Anthropic({ apiKey, timeout: TIMEOUT_MS, maxRetries: 0 });
   // Short, structured outputs: thinking off (Haiku: disabled; Sonnet 5.5: between_tools) at low effort.
   const thinking = model.includes('haiku') ? { type: 'disabled' } : model.includes('sonnet-5-5') ? { type: 'between_tools' } : undefined;
   const request: Record<string, unknown> = {
