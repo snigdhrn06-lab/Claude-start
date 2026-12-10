@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useApp } from '../store';
 import { HISTORY_MONTHS } from '../config';
 import { CAUSES, CAUSE_LABEL } from '../sim/assumptions';
-import { CAUSE_COLORS } from '../judge/palette';
+import { CAUSE_COLORS } from '../ui/palette';
 import { Icon } from '../ui/Icon';
 import type { AccountRecord } from '../sim/world';
 import { CauseChip, RailBadge, pct, useSim } from './common';

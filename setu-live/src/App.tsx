@@ -2,10 +2,9 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useApp } from './store';
 import { getSim, proxy } from './sim/client';
-import { buildCache } from './judge/scenes/cache';
 import { Loading } from './shell/Loading';
 import { Shell } from './shell/Shell';
-import { Player } from './judge/Player';
+import { Experience } from './experience/Experience';
 import { Console } from './console/Console';
 import { Sandbox } from './sandbox/Sandbox';
 import { Evidence } from './evidence/Evidence';
@@ -22,7 +21,7 @@ export function App() {
     const key = `${seed}:${scale}`;
     if (started.current === key) return;
     started.current = key;
-    set({ status: 'loading', data: null, cache: null });
+    set({ status: 'loading', data: null });
     (async () => {
       try {
         await Promise.all([
@@ -34,8 +33,7 @@ export function App() {
         const { call, mode: simMode } = await getSim();
         const onProgress = (stage: string, frac: number, counters?: Record<string, number>) => set({ progress: { stage, frac, counters: counters ?? {} } });
         const data = await call.init({ seed, scale, someoneElse: false }, simMode === 'worker' ? proxy(onProgress) : onProgress);
-        const cache = buildCache(data);
-        set({ data, cache, simMode, status: 'ready' });
+        set({ data, simMode, status: 'ready' });
         (window as any).__ready = true;
       } catch (e) {
         console.error(e);
@@ -49,7 +47,7 @@ export function App() {
     <Shell>
       <AnimatePresence mode="wait">
         <motion.div key={mode} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-          {mode === 'judge' && <Player />}
+          {mode === 'experience' && <Experience />}
           {mode === 'console' && <Console />}
           {mode === 'sandbox' && <Sandbox />}
           {mode === 'evidence' && <Evidence />}

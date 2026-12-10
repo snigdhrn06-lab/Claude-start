@@ -45,7 +45,7 @@ const ROLES: { v: Role; label: string; icon: IconName }[] = [
 ];
 
 export function Console() {
-  const { data, month, role, set, filmReturn, focusAccount } = useApp();
+  const { data, month, role, set, expReturn, focusAccount } = useApp();
   const [world, setWorld] = useState<'setu' | 'cf'>('setu');
   const [running, setRunning] = useState(-1);
   const [showExport, setShowExport] = useState(false);
@@ -92,8 +92,8 @@ export function Console() {
     <motion.div initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }} className="absolute inset-0 flex flex-col overflow-hidden">
       {/* top bar */}
       <header className="flex items-center gap-4 px-8 pt-6 pb-3 pr-[360px]">
-        {filmReturn ? (
-          <button className="btn btn-gold" onClick={() => set({ mode: 'judge' })}><Icon name="back" size={18} /> Back to film</button>
+        {expReturn ? (
+          <button className="btn btn-gold" onClick={() => set({ mode: 'experience', expReturn: false })}><Icon name="back" size={18} /> Back to the experience</button>
         ) : null}
         <div className="flex items-center gap-2">
           <button className="btn px-2.5" aria-label="Previous month" onClick={() => set({ month: Math.max(1, month - 1) })}><Icon name="prev" size={18} /></button>

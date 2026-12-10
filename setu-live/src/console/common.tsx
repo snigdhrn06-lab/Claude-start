@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, ReactNode } from 'react';
 import { getSim } from '../sim/client';
 import type { SimApi } from '../sim/api';
 import { CAUSES, CAUSE_FIX, CAUSE_LABEL } from '../sim/assumptions';
-import { CAUSE_COLORS } from '../judge/palette';
+import { CAUSE_COLORS } from '../ui/palette';
 import { CAUSE_ICONS } from '../ui/iconPaths';
 import { Icon } from '../ui/Icon';
 import type { JudgeData } from '../sim/world';

@@ -49,8 +49,14 @@ const list = [
   { id: 'findex_gap', value: [16, 26], display: 'Findex inactive 16% vs PMJDY inoperative 26%: part of the gap is duplicate accounts', source: 'World Bank Global Findex and PMJDY, as cited in team deck v4', status: 'to-verify' },
   { id: 'camps', value: 2.67, display: '2.67 lakh saturation camps, and +2.33 crore still went inoperative', source: 'DFS, as cited in team deck v4', status: 'to-verify' },
   { id: 'impact_scenarios', value: [2.2, 7.3, 18.0, 20.5, 37.9, 1237, 441, 239, 222, 166], display: 'Kept in use a year: 2.2, 7.3, 18.0, 20.5 or 37.9 lakh accounts, at ₹1,237, ₹441, ₹239, ₹222 or ₹166 each', source: 'Team calculation (deck v4)', status: 'team-calculation' },
-  { id: 'pilot_design', value: [8, 3], display: 'Pilot: 8 blocks in Bihar and UP, 3 groups (Setu + bonus, Setu only, comparison)', source: 'Team design (deck v4)', status: 'team-calculation' },
+  { id: 'pilot_design', value: [8, 3], display: 'Pilot: 8 blocks, 4 in Bihar and 4 in UP, 3 random groups (comparison, Setu through BC agents, Setu through SHGs)', source: 'Team design (deck v4)', status: 'team-calculation' },
   { id: 'dpdp_date', value: '14 May 2027', display: 'DPDP Rules in force 14 May 2027', source: 'MeitY, as cited in team deck v4', status: 'to-verify' },
+  // Added for The Setu Experience (team design and team calculations, not results).
+  { id: 'pilot_timeline', value: [6, 24], display: 'Six-month pilot, follow-up to month 24', source: 'Team design', status: 'team-calculation' },
+  { id: 'impact_shares', value: [20, 50, 20], display: 'Mid case: 20% duplicates removed, 50% of the rest reached, 20% of those start using', source: 'Team calculation (deck v4)', status: 'team-calculation' },
+  { id: 'meaningful_use', value: [3, 6], display: 'Meaningful use: a customer-initiated transaction, approved with her own fingerprint, iris or PIN, in at least 3 of 6 months', source: 'Team definition', status: 'team-calculation' },
+  { id: 'agent_reward', value: 100, display: 'Proposed ₹100 to the agent for each account that reaches meaningful use', source: 'Team proposal', status: 'team-calculation' },
+  { id: 'pmjdy_od', value: 2000, display: '₹2,000 PMJDY overdraft, offered only with consent', source: 'PMJDY scheme rules, as cited in team deck v4', status: 'to-verify' },
 ] as const satisfies readonly Fact[];
 
 export type FactId = (typeof list)[number]['id'];

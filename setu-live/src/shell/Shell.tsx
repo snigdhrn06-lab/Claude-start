@@ -5,7 +5,7 @@ import { IconName } from '../ui/iconPaths';
 import { SCALES } from '../config';
 
 const MODES: { id: Mode; label: string; icon: IconName }[] = [
-  { id: 'judge', label: 'Judge Mode', icon: 'film' },
+  { id: 'experience', label: 'The Setu Experience', icon: 'film' },
   { id: 'console', label: 'Live console', icon: 'console' },
   { id: 'sandbox', label: 'Sandbox', icon: 'sliders' },
   { id: 'evidence', label: 'Evidence', icon: 'book' },
@@ -25,19 +25,19 @@ export function Shell({ children }: { children: ReactNode }) {
       setIdle(false);
       setRailShow(true);
       window.clearTimeout(id);
-      id = window.setTimeout(() => { setIdle(true); setRailShow(false); }, mode === 'judge' ? 2500 : 2000);
+      id = window.setTimeout(() => { setIdle(true); setRailShow(false); }, mode === 'experience' ? 2500 : 2000);
     };
     move();
     window.addEventListener('mousemove', move);
     return () => { window.removeEventListener('mousemove', move); window.clearTimeout(id); };
   }, [mode]);
 
-  const judge = mode === 'judge';
+  const exp = mode === 'experience';
   return (
     <div className={`fixed inset-0 ${presenter ? 'presenter' : ''} ${presenter && idle ? 'idle' : ''}`}>
-      <div className={`absolute top-0 right-0 bottom-0 ${judge ? 'left-0' : 'left-[76px]'}`}>{children}</div>
+      <div className={`absolute top-0 right-0 bottom-0 ${exp ? 'left-0' : 'left-[76px]'}`}>{children}</div>
       {/* left rail */}
-      <nav className={`absolute left-0 top-0 bottom-0 w-[76px] flex flex-col items-center gap-2 pt-6 z-30 transition-opacity duration-300 ${judge ? (railShow ? 'opacity-100' : 'opacity-0 pointer-events-none') : 'opacity-100'} ${judge ? 'bg-transparent' : 'bg-ink-900 border-r hair'}`} style={judge ? { bottom: 96 } : undefined}>
+      <nav className={`absolute left-0 top-0 bottom-0 w-[76px] flex flex-col items-center gap-2 pt-6 z-30 transition-opacity duration-300 ${exp ? (railShow ? 'opacity-100' : 'opacity-0 pointer-events-none') : 'opacity-100'} ${exp ? 'bg-transparent' : 'bg-ink-900 border-r hair'}`} style={exp ? { bottom: 96 } : undefined}>
         <div className="deva text-gold text-[26px] font-bold mb-4 select-none" title="Setu">सेतु</div>
         {MODES.map((m) => (
           <button key={m.id} title={m.label} aria-label={m.label} onClick={() => set({ mode: m.id })} className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors ${mode === m.id ? 'bg-white/10 text-gold' : 'text-paper/80 hover:bg-white/5'}`}>
@@ -69,21 +69,18 @@ function Settings({ onClose }: { onClose: () => void }) {
       <label className="block text-mute text-[13px] mb-1">Seed</label>
       <div className="flex gap-2 mb-4">
         <input value={seedIn} onChange={(e) => setSeedIn(e.target.value)} className="flex-1 bg-black/30 border hair rounded-lg px-3 py-2 mono" />
-        <button className="btn" onClick={() => { const v = Number(seedIn) || 159; localStorage.setItem('setu.seed', String(v)); set({ seed: v, mode: 'judge' }); onClose(); }}>Apply</button>
+        <button className="btn" onClick={() => { const v = Number(seedIn) || 159; localStorage.setItem('setu.seed', String(v)); set({ seed: v }); onClose(); }}>Apply</button>
       </div>
       <label className="block text-mute text-[13px] mb-1">Scale</label>
       <div className="flex gap-2 mb-4">
         {SCALES.map((s) => (
-          <button key={s} className={`btn ${s === scale ? 'text-gold border-gold/50' : ''}`} onClick={() => { localStorage.setItem('setu.scale', String(s)); set({ scale: s, mode: 'judge' }); onClose(); }}>{s.toLocaleString('en-IN')}</button>
+          <button key={s} className={`btn ${s === scale ? 'text-gold border-gold/50' : ''}`} onClick={() => { localStorage.setItem('setu.scale', String(s)); set({ scale: s }); onClose(); }}>{s.toLocaleString('en-IN')}</button>
         ))}
       </div>
       <label className="flex items-center gap-3 mb-4 cursor-pointer">
         <input type="checkbox" checked={presenter} onChange={(e) => set({ presenter: e.target.checked })} />
         <span>Presenter mode (hide idle cursor, text +10%)</span>
       </label>
-      <button className="btn w-full justify-center" onClick={() => { set({ mode: 'judge' }); setTimeout(() => window.dispatchEvent(new Event('setu:record')), 300); onClose(); }}>
-        <Icon name="film" size={18} /> Record film (.webm, 1080p)
-      </button>
       <div className="text-[12px] text-mute mt-3 mono">Simulation runs on the {simMode === 'worker' ? 'Web Worker' : 'main thread'}.</div>
     </div>
   );

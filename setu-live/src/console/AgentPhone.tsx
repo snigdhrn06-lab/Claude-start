@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useApp } from '../store';
 import { HISTORY_MONTHS } from '../config';
-import { CAUSE_COLORS } from '../judge/palette';
+import { CAUSE_COLORS } from '../ui/palette';
 import { CAUSES, CAUSE_LABEL } from '../sim/assumptions';
 import { CAUSE_ICONS } from '../ui/iconPaths';
 import { Icon } from '../ui/Icon';
