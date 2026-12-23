@@ -1,0 +1,18 @@
+# Render Blueprint for this app only. When Render asks for the Blueprint Path, enter
+# catch-the-backbencher/render.yaml (the render.yaml at the repo root belongs to another app).
+services:
+  - type: web
+    name: catch-the-backbencher
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: catch-the-backbencher
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Optional. Leave blank and uploads use the no-AI method.
+      - key: ANTHROPIC_API_KEY
+        sync: false
